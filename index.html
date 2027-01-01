@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="fr" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google" content="notranslate" />
+  <title>FitCare &amp; Nutri — Coach Sportif &amp; Nutrition</title>
+  <meta name="description" content="Nutrition midi et soir, sport à la maison, santé et coach IA." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FitCare" />
+  <link rel="stylesheet" href="app.css" />
+  <style>
+    @font-face { font-family: 'Inter'; src: url('inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    #chatInput { min-width: 0; }
+    /* Application installée : encoche, barre du bas, pas de zoom automatique sur iPhone */
+    header { padding-top: env(safe-area-inset-top); }
+    nav[aria-label="Navigation mobile"] { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+    @media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f7f5;
+      color: #15221d;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.1s infinite ease-in-out; }
+    .dot-2 { animation: bounceDot 1.1s infinite ease-in-out 0.15s; }
+    .dot-3 { animation: bounceDot 1.1s infinite ease-in-out 0.3s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- En-tête Desktop & Mobile -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-950/10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white font-extrabold flex items-center justify-center shadow-sm shadow-emerald-600/20 shrink-0">
+          FC
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-slate-900">FitCare &amp; Nutri</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Nutrition Midi &amp; Soir • Sport maison • Santé • Coach IA</p>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200" aria-label="Navigation principale">
+        <button data-tab="nutrition" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm">Nutrition</button>
+        <button data-tab="sport" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Sport</button>
+        <button data-tab="sante" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Santé</button>
+        <button data-tab="coach" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">Coach Perso</button>
+      </nav>
+      <button id="installBtn" class="hidden shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors">Installer</button>
+    </div>
+  </header>
+
+  <!-- Notification Toast discrète -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg transition-all duration-200 opacity-0 pointer-events-none"></div>
+
+  <!-- Contenu principal -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-5 pb-28 md:pb-12">
+
+    <!-- 1. ONGLET NUTRITION -->
+    <section id="panel-nutrition" class="tab-panel animate-fade space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Nutrition — Midi &amp; Soir</h2>
+            <p class="text-sm text-slate-500 mt-0.5">14 recettes complètes pour la semaine et liste de courses automatique.</p>
+          </div>
+          <span id="nutriBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0 / 14 validés</span>
+        </div>
+
+        <div class="mt-4">
+          <label for="nutriGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif nutritionnel</label>
+          <input id="nutriGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium transition-all" />
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200/60">
+          <div id="nutriBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+            <button data-sub="planning" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm transition-all">Planning &amp; Recettes</button>
+            <button data-sub="courses" class="sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">Liste de courses (<span id="groceryCount">0/0</span>)</button>
+          </div>
+          <button id="resetMealsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors">Réinitialiser les repas</button>
+        </div>
+      </div>
+
+      <!-- Sous-vue Planning (7 jours x Midi/Soir) -->
+      <div id="nutritionPlanning" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Sous-vue Courses & Magasins -->
+      <div id="nutritionCourses" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Magasins les plus proches</h3>
+              <p id="geoStatus" class="text-xs sm:text-sm text-slate-500 mt-0.5">Zone actuelle : Échallens, Suisse</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="geoBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">Me géolocaliser</button>
+              <a id="mapsDirectLink" href="https://www.google.com/maps/search/?api=1&query=supermarch%C3%A9%20%C3%89challens" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors">Ouvrir Google Maps</a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div class="sm:col-span-2">
+              <label for="cityInput" class="block text-xs font-bold text-slate-500 mb-1">Ville / code postal</label>
+              <input id="cityInput" type="text" placeholder="Ex: Échallens, Lausanne..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button id="applyCityBtn" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">Actualiser la zone</button>
+            </div>
+          </div>
+
+          <div id="storesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Liste de courses par 4 rayons</h3>
+            <p class="text-xs text-slate-500">Générée automatiquement à partir de vos 14 recettes Midi &amp; Soir.</p>
+          </div>
+          <button id="resetGroceriesBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">Tout décocher</button>
+        </div>
+
+        <div id="groceryAisles" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 2. ONGLET SPORT (AUCUN CHRONOMÈTRE NI MINUTEUR) -->
+    <section id="panel-sport" class="tab-panel hidden animate-fade space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Sport à la maison</h2>
+            <p id="sportFocusLabel" class="text-sm text-slate-500 mt-0.5">Programme 7 jours structuré</p>
+          </div>
+          <span id="sportBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">0 / 7 validées</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="sm:col-span-2">
+            <label for="sportGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif sport</label>
+            <input id="sportGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label for="goalWorkouts" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Séances cibles / sem</label>
+            <input id="goalWorkouts" type="number" min="1" max="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200/60">
+          <div id="sportBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="sportPlanning" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. ONGLET SANTÉ -->
+    <section id="panel-sante" class="tab-panel hidden animate-fade space-y-5">
+      <!-- KPI Scientifiques -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Âge</div>
+          <div id="kpiAge" class="text-2xl font-extrabold text-slate-900 mt-1">—</div>
+          <div class="text-xs font-semibold text-amber-700 mt-0.5">Calcul automatique</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">IMC</div>
+          <div id="kpiBmi" class="text-2xl font-extrabold text-slate-900 mt-1">—</div>
+          <div id="kpiBmiSub" class="text-xs font-semibold text-amber-700 mt-0.5">—</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TDEE / BMR</div>
+          <div id="kpiTdee" class="text-2xl font-extrabold text-slate-900 mt-1">—</div>
+          <div id="kpiBmrSub" class="text-xs font-semibold text-amber-700 mt-0.5">Mifflin-St Jeor</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Protéines</div>
+          <div id="kpiProt" class="text-2xl font-extrabold text-slate-900 mt-1">—</div>
+          <div class="text-xs font-semibold text-amber-700 mt-0.5">Base 1,7 g / kg</div>
+        </div>
+      </div>
+
+      <!-- Mensurations & Profil -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <h2 class="text-lg font-extrabold text-slate-900">Mensurations &amp; Profil</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Toutes vos métriques se mettent à jour instantanément.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+          <div>
+            <label for="inpDob" class="block text-xs font-bold text-slate-500 mb-1">Date de naissance</label>
+            <input type="date" id="inpDob" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inpSex" class="block text-xs font-bold text-slate-500 mb-1">Sexe (BMR)</label>
+            <select id="inpSex" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm">
+              <option value="homme">Homme</option>
+              <option value="femme">Femme</option>
+            </select>
+          </div>
+          <div>
+            <label for="inpWeight" class="block text-xs font-bold text-slate-500 mb-1">Poids (kg)</label>
+            <input type="number" id="inpWeight" min="30" max="250" step="0.1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inpHeight" class="block text-xs font-bold text-slate-500 mb-1">Taille (cm)</label>
+            <input type="number" id="inpHeight" min="120" max="240" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inpActivity" class="block text-xs font-bold text-slate-500 mb-1">Activité</label>
+            <select id="inpActivity" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm">
+              <option value="1.2">Sédentaire (1.2)</option>
+              <option value="1.375">Légère (1.375)</option>
+              <option value="1.55">Modérée (1.55)</option>
+              <option value="1.725">Élevée (1.725)</option>
+              <option value="1.9">Athlète (1.9)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Fitbit Air -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Google Fitbit Air</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Suivi manuel éditable de votre récupération quotidienne.</p>
+          </div>
+          <span id="fbScoreBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Récupération : —/100</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          <div>
+            <label for="inpFbSleep" class="block text-xs font-bold text-slate-500 mb-1">Sommeil (heures)</label>
+            <input type="number" id="inpFbSleep" min="2" max="14" step="0.1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inpFbHr" class="block text-xs font-bold text-slate-500 mb-1">FC repos (bpm)</label>
+            <input type="number" id="inpFbHr" min="35" max="120" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="inpFbSteps" class="block text-xs font-bold text-slate-500 mb-1">Pas / jour</label>
+            <input type="number" id="inpFbSteps" min="0" max="50000" step="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="goalSteps" class="block text-xs font-bold text-slate-500 mb-1">Objectif pas / jour</label>
+            <input type="number" id="goalSteps" min="1000" max="30000" step="500" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200/60">
+          <div id="stepsBar" class="h-full bg-amber-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="stepsProgressText" class="text-xs text-slate-500 mt-1.5"></p>
+
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <label for="healthGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif santé</label>
+          <input id="healthGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 outline-none text-sm font-medium" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ONGLET COACH PERSO -->
+    <section id="panel-coach" class="tab-panel hidden animate-fade">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col" style="height: calc(100vh - 180px); min-height: 520px;">
+        <!-- En-tête du Chat -->
+        <div class="p-4 border-b border-slate-200 bg-violet-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">Coach Perso</h2>
+              <span id="coachStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-800 border border-violet-200">Coach</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="toggleKeyBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">Clé API Gemini</button>
+              <button id="undoBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">Annuler dernière action</button>
+            </div>
+          </div>
+          <p id="coachStatusNote" class="text-xs text-slate-500 mt-1">Réponses rapides basées sur votre profil, vos métriques, Fitbit Air, vos 14 repas et vos 7 séances.</p>
+
+          <!-- Tiroir Clé API externe optionnelle -->
+          <div id="apiKeyDrawer" class="hidden mt-3 pt-3 border-t border-violet-200/60">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="apiKeyInput" type="password" placeholder="Collez votre clé API Gemini" autocomplete="off" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:border-violet-500" />
+              <div class="text-[11px] text-slate-500 flex items-center"><span>Gardée sur cet appareil uniquement. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-bold text-violet-700 underline">Créer une clé</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatBody" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60"></div>
+
+        <!-- Suggestions rapides -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar px-3 py-2.5 bg-white border-t border-slate-100">
+          <button data-prompt="Quel est mon TDEE et mes besoins en protéines ?" class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors">Mon TDEE &amp; protéines</button>
+          <button data-prompt="Remplace le dîner de mercredi par un plat végétarien rapide et protéiné" class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors">Dîner végé mercredi</button>
+          <button data-prompt="Adapte ma séance de vendredi car j'ai mal au genou" class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors">Adapter séance genou</button>
+          <button data-prompt="Analyse mes données Fitbit Air (sommeil, FC repos, pas)" class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition-colors">Bilan Fitbit Air</button>
+        </div>
+
+        <!-- Zone de saisie -->
+        <form id="chatForm" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+          <input id="chatInput" type="text" placeholder="Posez une question ou demandez une modification…" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-500 outline-none text-sm" />
+          <button id="chatSendBtn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 transition-colors shrink-0">Envoyer</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigation inférieure Mobile -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 flex justify-around py-2 px-1" aria-label="Navigation mobile">
+    <button data-tab="nutrition" class="mob-btn flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-emerald-700">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      <span>Nutrition</span>
+    </button>
+    <button data-tab="sport" class="mob-btn flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6.5 4v16M17.5 4v16"/></svg>
+      <span>Sport</span>
+    </button>
+    <button data-tab="sante" class="mob-btn flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      <span>Santé</span>
+    </button>
+    <button data-tab="coach" class="mob-btn flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold text-slate-500">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Coach</span>
+    </button>
+  </nav>
+
+  <!-- Modale Recette & Édition -->
+  <div id="modalBg" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div id="modalCard" class="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-white rounded-2xl shadow-2xl p-5 animate-fade"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+      const AISLES = [
+        'Fruits & Légumes',
+        'Viandes/Poissons & Œufs',
+        'Féculents & Légumineuses',
+        'Épicerie & Frais'
+      ];
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function normalizeAisle(raw) {
+        const s = String(raw || '').toLowerCase();
+        if (s.includes('fruit') || s.includes('légum') || s.includes('legum')) return 'Fruits & Légumes';
+        if (s.includes('viand') || s.includes('poisson') || s.includes('œuf') || s.includes('oeuf') || s.includes('prot')) return 'Viandes/Poissons & Œufs';
+        if (s.includes('fécul') || s.includes('fecul') || s.includes('légumin') || s.includes('riz') || s.includes('pâte') || s.includes('pain')) return 'Féculents & Légumineuses';
+        return 'Épicerie & Frais';
+      }
+
+      const DEFAULT_MEALS = [
+        {
+          day: 'Lundi',
+          midi: {
+            title: 'Bowl quinoa, poulet grillé & avocat', prep: '20 min', kcal: 640, prot: 46, done: false,
+            ingredients: [
+              { name: 'Blanc de poulet', qty: '150 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Quinoa cru', qty: '70 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Avocat', qty: '1/2 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Tomates cerises', qty: '100 g', aisle: 'Fruits & Légumes' },
+              { name: 'Huile d’olive', qty: '1 c.à.s', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Rincer le quinoa et le cuire 12 min dans de l’eau bouillante salée.', 'Poêler le poulet en dés 7 min avec huile d’olive et paprika.', 'Assembler avec l’avocat et les tomates cerises.']
+          },
+          soir: {
+            title: 'Saumon au four, patate douce & brocolis', prep: '25 min', kcal: 590, prot: 38, done: false,
+            ingredients: [
+              { name: 'Pavé de saumon', qty: '140 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Patate douce', qty: '200 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Brocoli', qty: '180 g', aisle: 'Fruits & Légumes' },
+              { name: 'Citron', qty: '1/2 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Huile d’olive', qty: '1 c.à.s', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Enfourner la patate douce en cubes 15 min à 190°C.', 'Ajouter le saumon citronné et cuire encore 12 min.', 'Cuire le brocoli à la vapeur 7 min et servir chaud.']
+          }
+        },
+        {
+          day: 'Mardi',
+          midi: {
+            title: 'Pâtes complètes, thon & sauce tomate basilic', prep: '15 min', kcal: 620, prot: 42, done: false,
+            ingredients: [
+              { name: 'Pâtes complètes', qty: '90 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Thon au naturel', qty: '120 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Coulis de tomate', qty: '150 ml', aisle: 'Épicerie & Frais' },
+              { name: 'Ail', qty: '1 gousse', aisle: 'Fruits & Légumes' },
+              { name: 'Basilic séché', qty: '1 c.à.c', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Cuire les pâtes complètes al dente.', 'Chauffer le coulis avec l’ail émincé et le basilic.', 'Mélanger le thon égoutté avec la sauce et les pâtes.']
+          },
+          soir: {
+            title: 'Omelette aux champignons, épinards & feta', prep: '15 min', kcal: 510, prot: 32, done: false,
+            ingredients: [
+              { name: 'Œufs frais', qty: '3 pièces', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Champignons de Paris', qty: '120 g', aisle: 'Fruits & Légumes' },
+              { name: 'Épinards frais', qty: '100 g', aisle: 'Fruits & Légumes' },
+              { name: 'Feta', qty: '40 g', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Faire revenir champignons et épinards 4 min.', 'Verser les œufs battus et émietter la feta.', 'Cuire à feu doux jusqu’à prise complète.']
+          }
+        },
+        {
+          day: 'Mercredi',
+          midi: {
+            title: 'Riz basmati, dinde au curry & courgettes', prep: '20 min', kcal: 630, prot: 45, done: false,
+            ingredients: [
+              { name: 'Escalope de dinde', qty: '150 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Riz basmati cru', qty: '80 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Courgette', qty: '1 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Crème légère', qty: '80 ml', aisle: 'Épicerie & Frais' },
+              { name: 'Curry doux', qty: '1 c.à.c', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Cuire le riz basmati 11 min.', 'Faire sauter la dinde et la courgette avec le curry.', 'Verser la crème légère et mijoter 5 min.']
+          },
+          soir: {
+            title: 'Dahl de lentilles corail & yaourt grec', prep: '25 min', kcal: 540, prot: 29, done: false,
+            ingredients: [
+              { name: 'Lentilles corail', qty: '90 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Coulis de tomate', qty: '120 ml', aisle: 'Épicerie & Frais' },
+              { name: 'Oignon', qty: '1/2 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Yaourt grec', qty: '60 g', aisle: 'Épicerie & Frais' },
+              { name: 'Cumin moulu', qty: '1 c.à.c', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Faire revenir l’oignon avec le cumin.', 'Ajouter les lentilles rincées, le coulis et 250 ml d’eau.', 'Mijoter 15 min et servir avec le yaourt grec.']
+          }
+        },
+        {
+          day: 'Jeudi',
+          midi: {
+            title: 'Wrap complet poulet, houmous & crudités', prep: '10 min', kcal: 580, prot: 40, done: false,
+            ingredients: [
+              { name: 'Tortilla complète', qty: '1 grande', aisle: 'Féculents & Légumineuses' },
+              { name: 'Blanc de poulet', qty: '130 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Houmous', qty: '40 g', aisle: 'Épicerie & Frais' },
+              { name: 'Concombre', qty: '80 g', aisle: 'Fruits & Légumes' }
+            ],
+            steps: ['Étaler le houmous sur la tortilla.', 'Ajouter poulet émincé et concombre.', 'Rouler fermement et couper en deux.']
+          },
+          soir: {
+            title: 'Cabillaud citronné, haricots verts & riz complet', prep: '20 min', kcal: 520, prot: 39, done: false,
+            ingredients: [
+              { name: 'Dos de cabillaud', qty: '150 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Haricots verts', qty: '180 g', aisle: 'Fruits & Légumes' },
+              { name: 'Riz complet cru', qty: '70 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Citron', qty: '1/2 pièce', aisle: 'Fruits & Légumes' }
+            ],
+            steps: ['Cuire le riz complet 15 min.', 'Cuire les haricots verts à la vapeur 8 min.', 'Poêler le cabillaud 3-4 min par face et citronner.']
+          }
+        },
+        {
+          day: 'Vendredi',
+          midi: {
+            title: 'Salade niçoise express (thon, œuf, pommes de terre)', prep: '20 min', kcal: 610, prot: 42, done: false,
+            ingredients: [
+              { name: 'Thon au naturel', qty: '120 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Œufs frais', qty: '1 pièce', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Pommes de terre', qty: '180 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Tomates cerises', qty: '100 g', aisle: 'Fruits & Légumes' },
+              { name: 'Vinaigrette légère', qty: '1 c.à.s', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Cuire les pommes de terre 12 min et l’œuf dur 9 min.', 'Assembler avec tomates et thon.', 'Assaisonner de vinaigrette légère.']
+          },
+          soir: {
+            title: 'Poêlée volaille, pois chiches & poivrons', prep: '20 min', kcal: 580, prot: 43, done: false,
+            ingredients: [
+              { name: 'Blanc de poulet', qty: '140 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Pois chiches cuits', qty: '120 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Poivron rouge', qty: '1 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Oignon', qty: '1/2 pièce', aisle: 'Fruits & Légumes' }
+            ],
+            steps: ['Faire dorer poulet et oignon 5 min.', 'Ajouter poivron émincé et pois chiches.', 'Cuire 8 min à feu moyen.']
+          }
+        },
+        {
+          day: 'Samedi',
+          midi: {
+            title: 'Poke bowl saumon, riz & avocat', prep: '15 min', kcal: 660, prot: 36, done: false,
+            ingredients: [
+              { name: 'Pavé de saumon', qty: '130 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Riz basmati cru', qty: '80 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Avocat', qty: '1/2 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Concombre', qty: '80 g', aisle: 'Fruits & Légumes' },
+              { name: 'Sauce soja', qty: '1 c.à.s', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Cuire le riz et laisser tiédir.', 'Couper saumon, avocat et concombre en dés.', 'Dresser et arroser de sauce soja.']
+          },
+          soir: {
+            title: 'Tartines chèvre frais, courgettes & œuf mollet', prep: '20 min', kcal: 550, prot: 24, done: false,
+            ingredients: [
+              { name: 'Pain complet', qty: '2 tranches', aisle: 'Féculents & Légumineuses' },
+              { name: 'Chèvre frais', qty: '50 g', aisle: 'Épicerie & Frais' },
+              { name: 'Œufs frais', qty: '1 pièce', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Courgette', qty: '1/2 pièce', aisle: 'Fruits & Légumes' }
+            ],
+            steps: ['Griller les rondelles de courgette 5 min.', 'Cuire l’œuf mollet 6 min.', 'Tartiner le pain de chèvre et garnir.']
+          }
+        },
+        {
+          day: 'Dimanche',
+          midi: {
+            title: 'Poulet rôti aux herbes, pommes de terre & haricots', prep: '35 min', kcal: 670, prot: 48, done: false,
+            ingredients: [
+              { name: 'Blanc de poulet', qty: '160 g', aisle: 'Viandes/Poissons & Œufs' },
+              { name: 'Pommes de terre', qty: '220 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Haricots verts', qty: '150 g', aisle: 'Fruits & Légumes' },
+              { name: 'Ail', qty: '1 gousse', aisle: 'Fruits & Légumes' }
+            ],
+            steps: ['Enfourner pommes de terre et ail 20 min à 200°C.', 'Ajouter le poulet 15 min.', 'Servir avec les haricots verts vapeur.']
+          },
+          soir: {
+            title: 'Velouté de patate douce & feta', prep: '20 min', kcal: 460, prot: 19, done: false,
+            ingredients: [
+              { name: 'Patate douce', qty: '180 g', aisle: 'Féculents & Légumineuses' },
+              { name: 'Oignon', qty: '1/2 pièce', aisle: 'Fruits & Légumes' },
+              { name: 'Yaourt grec', qty: '50 g', aisle: 'Épicerie & Frais' },
+              { name: 'Feta', qty: '35 g', aisle: 'Épicerie & Frais' }
+            ],
+            steps: ['Cuire patate douce et oignon 15 min à l’eau salée.', 'Mixer avec le yaourt grec.', 'Parsemer de feta émiettée.']
+          }
+        }
+      ];
+
+      const DEFAULT_SPORT = [
+        {
+          day: 'Lundi', title: 'Full Body poids du corps', duration: '35 min', warmup: '5 min mobilité articulaire', done: false,
+          exercises: [
+            { name: 'Squats au poids du corps', detail: '3 × 15 reps' },
+            { name: 'Pompes (pieds ou genoux)', detail: '3 × 10-12 reps' },
+            { name: 'Fentes alternées', detail: '3 × 10/jambe' },
+            { name: 'Planche abdominale', detail: '3 séries maintien' }
+          ]
+        },
+        {
+          day: 'Mardi', title: 'Mobilité & Récupération active', duration: '20 min', warmup: 'Respiration diaphragmatique', done: false,
+          exercises: [
+            { name: 'Marche rapide extérieure', detail: '20 min' },
+            { name: 'Mobilité hanches & épaules', detail: '2 × 10 reps' }
+          ]
+        },
+        {
+          day: 'Mercredi', title: 'Bas du corps & Gainage', duration: '35 min', warmup: '5 min squats légers & hanches', done: false,
+          exercises: [
+            { name: 'Squats bulgares (chaise)', detail: '3 × 10/jambe' },
+            { name: 'Pont fessier unilatéral', detail: '3 × 12/jambe' },
+            { name: 'Dead bug (abdos profonds)', detail: '3 × 12/côté' }
+          ]
+        },
+        {
+          day: 'Jeudi', title: 'Repos actif & Marche', duration: '25 min', warmup: 'Mobilité chevilles', done: false,
+          exercises: [
+            { name: 'Marche active', detail: '25 min' },
+            { name: 'Étirements chaîne postérieure', detail: '5 min' }
+          ]
+        },
+        {
+          day: 'Vendredi', title: 'Haut du corps & Core', duration: '30 min', warmup: '5 min rotations épaules', done: false,
+          exercises: [
+            { name: 'Pompes inclinées ou classiques', detail: '4 × 10 reps' },
+            { name: 'Dips sur chaise', detail: '3 × 12 reps' },
+            { name: 'Superman (dos)', detail: '3 × 15 reps' }
+          ]
+        },
+        {
+          day: 'Samedi', title: 'Circuit Tonification', duration: '25 min', warmup: '4 min montée progressive', done: false,
+          exercises: [
+            { name: 'Jumping jacks', detail: '4 × 20 reps' },
+            { name: 'Squats tempo lent', detail: '4 × 12 reps' },
+            { name: 'Mountain climbers contrôlés', detail: '4 × 16/côté' }
+          ]
+        },
+        {
+          day: 'Dimanche', title: 'Repos complet & Étirements', duration: '15 min', warmup: 'Respiration calme', done: false,
+          exercises: [
+            { name: 'Étirements doux tout le corps', detail: '15 min' }
+          ]
+        }
+      ];
+
+      const STORES = [
+        { id: 'denner', name: 'Denner', dist: '0,5 km', note: 'Essentiels & bons prix' },
+        { id: 'coop', name: 'Coop', dist: '0,6 km', note: 'Tous les rayons & bio' },
+        { id: 'migros', name: 'Migros', dist: '0,8 km', note: 'Frais & protéines' },
+        { id: 'lidl', name: 'Lidl', dist: '2,2 km', note: 'Fruits, légumes & frais' }
+      ];
+
+      const DEFAULT_STATE = {
+        meals: DEFAULT_MEALS,
+        groceriesChecked: {},
+        sport: DEFAULT_SPORT,
+        profile: { dob: '1998-05-15', sex: 'homme', weight: 72, height: 176, activity: 1.55 },
+        goals: {
+          nutrition: '2 repas complets (Midi & Soir), ~1,7 g/kg de protéines',
+          sport: '4 séances maison / semaine, progression régulière',
+          health: 'Sommeil ≥ 7,5 h et récupération stable',
+          workouts: 4,
+          steps: 8500
+        },
+        fitbit: { sleep: 7.4, hr: 58, steps: 8420 },
+        geo: { city: 'Échallens', lat: 46.6416, lng: 6.6333 },
+        apiKey: '',
+        messages: [
+          {
+            role: 'bot',
+            text: "Bonjour ! Je suis votre Coach Perso.\nJe connais votre profil, vos métriques (IMC, BMR, TDEE, protéines), vos données Google Fitbit Air, vos 14 recettes Midi & Soir et vos 7 séances.\nPosez-moi une question ou demandez une modification : je peux la préparer pour l'appliquer en 1 clic.",
+            action: null,
+            applied: false
+          }
+        ],
+        undoStack: []
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('fitcare_nutri_web_v1');
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      let state = loadState();
+
+      function persist() {
+        try {
+          localStorage.setItem('fitcare_nutri_web_v1', JSON.stringify(state));
+        } catch (e) {
+          // Sauvegarde silencieuse sécurisée
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      function openModal(html) {
+        document.getElementById('modalCard').innerHTML = html;
+        const bg = document.getElementById('modalBg');
+        bg.classList.remove('hidden');
+        bg.classList.add('flex');
+      }
+      function closeModal() {
+        const bg = document.getElementById('modalBg');
+        bg.classList.add('hidden');
+        bg.classList.remove('flex');
+      }
+      document.getElementById('modalBg').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      /* Navigation principale */
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'panel-' + tabId);
+        });
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all ' + (active
+            ? (tabId === 'nutrition' ? 'bg-white text-emerald-700 shadow-sm'
+              : tabId === 'sport' ? 'bg-white text-indigo-700 shadow-sm'
+              : tabId === 'sante' ? 'bg-white text-amber-700 shadow-sm'
+              : 'bg-white text-violet-700 shadow-sm')
+            : 'text-slate-600 hover:text-slate-900');
+        });
+        document.querySelectorAll('.mob-btn').forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.className = 'mob-btn flex-1 flex flex-col items-center gap-0.5 py-1 text-[11px] font-bold ' + (active
+            ? (tabId === 'nutrition' ? 'text-emerald-700'
+              : tabId === 'sport' ? 'text-indigo-700'
+              : tabId === 'sante' ? 'text-amber-700'
+              : 'text-violet-700')
+            : 'text-slate-500');
+        });
+        if (tabId === 'coach') scrollChat();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* Sous-onglets Nutrition */
+      document.querySelectorAll('.sub-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isPlanning = btn.dataset.sub === 'planning';
+          document.querySelectorAll('.sub-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm transition-all'
+              : 'sub-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+          });
+          document.getElementById('nutritionPlanning').classList.toggle('hidden', !isPlanning);
+          document.getElementById('nutritionCourses').classList.toggle('hidden', isPlanning);
+        });
+      });
+
+      /* 1. NUTRITION */
+      function renderNutrition() {
+        document.getElementById('nutriGoalInput').value = state.goals.nutrition;
+        const grid = document.getElementById('nutritionPlanning');
+        let doneCount = 0;
+
+        grid.innerHTML = state.meals.map((d, idx) => {
+          const kcalDay = (Number(d.midi.kcal) || 0) + (Number(d.soir.kcal) || 0);
+          const slotsHtml = ['midi', 'soir'].map((slot) => {
+            const m = d[slot];
+            if (m.done) doneCount += 1;
+            return `
+              <div class="p-3.5 rounded-xl border transition-all ${m.done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/80 hover:border-emerald-300'}">
+                <div class="flex items-start gap-3">
+                  <button data-chk-d="${idx}" data-chk-s="${slot}" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-bold transition-colors ${m.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-transparent'}" aria-label="Valider">✓</button>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">${slot === 'midi' ? 'Midi' : 'Soir'} • ${escapeHtml(m.prep || '20 min')}</div>
+                    <button data-view-d="${idx}" data-view-s="${slot}" class="text-left font-bold text-sm text-slate-900 hover:text-emerald-700 mt-0.5 ${m.done ? 'line-through text-slate-500' : ''}">${escapeHtml(m.title)}</button>
+                    <div class="text-xs text-slate-500 mt-0.5">${Number(m.kcal)} kcal • ${Number(m.prot)} g protéines</div>
+                  </div>
+                </div>
+                <div class="flex gap-2 mt-3 pt-2.5 border-t border-slate-200/60">
+                  <button data-view-d="${idx}" data-view-s="${slot}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">Voir recette</button>
+                  <button data-edit-d="${idx}" data-edit-s="${slot}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">Modifier</button>
+                </div>
+              </div>`;
+          }).join('');
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(d.day)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${kcalDay} kcal</span>
+              </div>
+              <div class="space-y-2.5">${slotsHtml}</div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('nutriBadge').textContent = `${doneCount} / 14 validés`;
+        document.getElementById('nutriBar').style.width = `${Math.round((doneCount / 14) * 100)}%`;
+
+        grid.querySelectorAll('[data-chk-d]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const i = Number(b.dataset.chkD), s = b.dataset.chkS;
+            state.meals[i][s].done = !state.meals[i][s].done;
+            persist();
+            renderNutrition();
+          });
+        });
+        grid.querySelectorAll('[data-view-d]').forEach((b) => {
+          b.addEventListener('click', () => openRecipeModal(Number(b.dataset.viewD), b.dataset.viewS));
+        });
+        grid.querySelectorAll('[data-edit-d]').forEach((b) => {
+          b.addEventListener('click', () => openEditMealModal(Number(b.dataset.editD), b.dataset.editS));
+        });
+
+        renderGroceries();
+      }
+
+      function openRecipeModal(idx, slot) {
+        const d = state.meals[idx], m = d[slot];
+        const ingHtml = (m.ingredients || []).map((i) =>
+          `<li class="text-sm text-slate-700"><strong class="text-slate-900">${escapeHtml(i.name)}</strong> — ${escapeHtml(i.qty)} <span class="text-xs text-slate-400">(${escapeHtml(normalizeAisle(i.aisle))})</span></li>`
+        ).join('');
+        const stpHtml = (m.steps || []).map((st) => `<li class="text-sm text-slate-700">${escapeHtml(st)}</li>`).join('');
+
+        openModal(`
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">${escapeHtml(d.day)} • ${slot === 'midi' ? 'Midi' : 'Soir'}</div>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">${escapeHtml(m.title)}</h3>
+            </div>
+            <button id="mClose" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Fermer</button>
+          </div>
+          <p class="text-xs font-semibold text-slate-500 mb-4">${escapeHtml(m.prep || '20 min')} • ${Number(m.kcal)} kcal • ${Number(m.prot)} g protéines</p>
+          <div class="mb-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1.5">Ingrédients</h4>
+            <ul class="list-disc pl-5 space-y-1">${ingHtml}</ul>
+          </div>
+          <div class="mb-5">
+            <h4 class="text-sm font-bold text-slate-900 mb-1.5">Préparation</h4>
+            <ol class="list-decimal pl-5 space-y-1.5">${stpHtml}</ol>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="mEdit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Modifier cette recette</button>
+          </div>
+        `);
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mEdit').addEventListener('click', () => openEditMealModal(idx, slot));
+      }
+
+      function openEditMealModal(idx, slot) {
+        const d = state.meals[idx], m = d[slot];
+        const ingTxt = (m.ingredients || []).map((i) => `${i.name} | ${i.qty} | ${normalizeAisle(i.aisle)}`).join('\n');
+        const stpTxt = (m.steps || []).join('\n');
+
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Modifier ${escapeHtml(d.day)} (${slot === 'midi' ? 'Midi' : 'Soir'})</h3>
+            <button id="mClose" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Fermer</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Titre</label>
+              <input id="emTitle" value="${escapeHtml(m.title)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-emerald-500" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Temps</label>
+                <input id="emPrep" value="${escapeHtml(m.prep || '20 min')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Kcal</label>
+                <input id="emKcal" type="number" value="${Number(m.kcal)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Protéines (g)</label>
+                <input id="emProt" type="number" value="${Number(m.prot)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Ingrédients (Nom | Quantité | Rayon)</label>
+              <textarea id="emIng" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">${escapeHtml(ingTxt)}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Étapes (1 par ligne)</label>
+              <textarea id="emStp" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">${escapeHtml(stpTxt)}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button id="mCancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annuler</button>
+              <button id="mSave" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">Enregistrer</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mCancel').addEventListener('click', closeModal);
+        document.getElementById('mSave').addEventListener('click', () => {
+          m.title = document.getElementById('emTitle').value.trim() || m.title;
+          m.prep = document.getElementById('emPrep').value.trim() || '20 min';
+          m.kcal = Number(document.getElementById('emKcal').value) || 550;
+          m.prot = Number(document.getElementById('emProt').value) || 30;
+          const parsedIng = document.getElementById('emIng').value.split('\n').map((l) => {
+            const p = l.split('|');
+            if (!p[0] || !p[0].trim()) return null;
+            return { name: p[0].trim(), qty: (p[1] || '1').trim(), aisle: normalizeAisle(p[2]) };
+          }).filter(Boolean);
+          const parsedStp = document.getElementById('emStp').value.split('\n').map((l) => l.trim()).filter(Boolean);
+          if (parsedIng.length) m.ingredients = parsedIng;
+          if (parsedStp.length) m.steps = parsedStp;
+          persist();
+          renderNutrition();
+          closeModal();
+          showToast('Recette enregistrée');
+        });
+      }
+
+      document.getElementById('nutriGoalInput').addEventListener('change', (e) => {
+        state.goals.nutrition = e.target.value.trim() || state.goals.nutrition;
+        persist();
+      });
+
+      document.getElementById('resetMealsBtn').addEventListener('click', () => {
+        state.meals.forEach((d) => { d.midi.done = false; d.soir.done = false; });
+        persist();
+        renderNutrition();
+        showToast('Repas réinitialisés');
+      });
+
+      /* Courses & Magasins */
+      function renderGroceries() {
+        const city = state.geo.city || 'Échallens';
+        document.getElementById('cityInput').value = city;
+        document.getElementById('geoStatus').textContent = `Zone actuelle : ${city}, Suisse`;
+        document.getElementById('mapsDirectLink').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('supermarché ' + city)}`;
+
+        document.getElementById('storesGrid').innerHTML = STORES.map((st) => {
+          const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(st.name + ' ' + city)}`;
+          return `
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50/50 hover:border-emerald-300 transition-all block">
+              <div class="flex items-center justify-between">
+                <strong class="text-sm text-slate-900">${escapeHtml(st.name)}</strong>
+                <span class="text-xs font-bold text-emerald-700">${escapeHtml(st.dist)}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-1">${escapeHtml(st.note)}</div>
+            </a>`;
+        }).join('');
+
+        const byAisle = {};
+        AISLES.forEach((a) => { byAisle[a] = {}; });
+        state.meals.forEach((d) => {
+          ['midi', 'soir'].forEach((slot) => {
+            (d[slot].ingredients || []).forEach((ing) => {
+              const a = normalizeAisle(ing.aisle);
+              const key = ing.name.trim().toLowerCase();
+              if (!byAisle[a][key]) {
+                byAisle[a][key] = { id: `${a}__${key}`, name: ing.name.trim(), qtys: [ing.qty] };
+              } else {
+                byAisle[a][key].qtys.push(ing.qty);
+              }
+            });
+          });
+        });
+
+        let total = 0, checked = 0;
+        const container = document.getElementById('groceryAisles');
+        container.innerHTML = AISLES.map((a) => {
+          const keys = Object.keys(byAisle[a]).sort();
+          if (!keys.length) return '';
+          const itemsHtml = keys.map((k) => {
+            const it = byAisle[a][k];
+            const isC = !!state.groceriesChecked[it.id];
+            total += 1;
+            if (isC) checked += 1;
+            return `
+              <button data-gid="${escapeHtml(it.id)}" class="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition-all ${isC ? 'bg-emerald-50 border-emerald-200 opacity-75' : 'bg-slate-50 border-slate-200 hover:border-emerald-300'}">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-bold shrink-0 ${isC ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-transparent'}">✓</span>
+                  <span class="text-sm font-semibold truncate ${isC ? 'line-through text-slate-500' : 'text-slate-800'}">${escapeHtml(it.name)}</span>
+                </span>
+                <span class="text-xs font-bold text-emerald-700 shrink-0">${escapeHtml(it.qtys.join(' + '))}</span>
+              </button>`;
+          }).join('');
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-extrabold text-emerald-800">${escapeHtml(a)}</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">${keys.length}</span>
+              </div>
+              <div class="space-y-2">${itemsHtml}</div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('groceryCount').textContent = `${checked}/${total}`;
+        container.querySelectorAll('[data-gid]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.gid;
+            state.groceriesChecked[id] = !state.groceriesChecked[id];
+            persist();
+            renderGroceries();
+          });
+        });
+      }
+
+      document.getElementById('applyCityBtn').addEventListener('click', () => {
+        const val = document.getElementById('cityInput').value.trim();
+        if (!val) return;
+        state.geo.city = val;
+        persist();
+        renderGroceries();
+        showToast(`Zone mise à jour : ${val}`);
+      });
+
+      document.getElementById('resetGroceriesBtn').addEventListener('click', () => {
+        state.groceriesChecked = {};
+        persist();
+        renderGroceries();
+        showToast('Liste de courses décochée');
+      });
+
+      document.getElementById('geoBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Géolocalisation indisponible');
+          return;
+        }
+        const btn = document.getElementById('geoBtn');
+        btn.textContent = 'Localisation…';
+        btn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            state.geo.lat = pos.coords.latitude;
+            state.geo.lng = pos.coords.longitude;
+            try {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+              const data = await res.json();
+              const city = data.address?.city || data.address?.town || data.address?.village;
+              if (city) state.geo.city = city;
+            } catch (e) {}
+            persist();
+            renderGroceries();
+            btn.textContent = 'Me géolocaliser';
+            btn.disabled = false;
+            showToast('Position mise à jour');
+          },
+          () => {
+            btn.textContent = 'Me géolocaliser';
+            btn.disabled = false;
+            showToast('GPS refusé : saisissez votre ville.');
+          },
+          { timeout: 8000 }
+        );
+      });
+
+      /* 2. SPORT (AUCUN CHRONOMÈTRE NI MINUTEUR) */
+      function renderSport() {
+        document.getElementById('sportGoalInput').value = state.goals.sport;
+        document.getElementById('goalWorkouts').value = state.goals.workouts;
+        document.getElementById('sportFocusLabel').textContent = state.goals.sport;
+
+        let doneCount = 0;
+        const grid = document.getElementById('sportPlanning');
+        grid.innerHTML = state.sport.map((s, idx) => {
+          if (s.done) doneCount += 1;
+          const exHtml = (s.exercises || []).map((ex) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs sm:text-sm">
+              <strong class="text-slate-800">${escapeHtml(ex.name)}</strong>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 shrink-0">${escapeHtml(ex.detail)}</span>
+            </div>`).join('');
+
+          return `
+            <div class="rounded-2xl border shadow-sm p-4 transition-all ${s.done ? 'bg-indigo-50/50 border-indigo-200' : 'bg-white border-slate-200/80'}">
+              <div class="flex items-start justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
+                <div>
+                  <div class="text-sm font-extrabold text-slate-900">${escapeHtml(s.day)} • ${escapeHtml(s.duration)}</div>
+                  <div class="text-sm font-bold text-indigo-700 mt-0.5">${escapeHtml(s.title)}</div>
+                </div>
+                <button data-sp-chk="${idx}" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-bold transition-colors ${s.done ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-transparent'}" aria-label="Valider la séance">✓</button>
+              </div>
+              <p class="text-xs text-slate-500 mb-3"><strong class="text-slate-700">Échauffement :</strong> ${escapeHtml(s.warmup || '5 min mobilité')}</p>
+              <div class="space-y-1.5">${exHtml}</div>
+              <div class="flex justify-end mt-3 pt-2.5 border-t border-slate-100">
+                <button data-sp-edit="${idx}" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors">Modifier la séance</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('sportBadge').textContent = `${doneCount} / ${state.goals.workouts} validées`;
+        document.getElementById('sportBar').style.width = `${Math.min(100, Math.round((doneCount / Math.max(1, state.goals.workouts)) * 100))}%`;
+
+        grid.querySelectorAll('[data-sp-chk]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const i = Number(b.dataset.spChk);
+            state.sport[i].done = !state.sport[i].done;
+            persist();
+            renderSport();
+          });
+        });
+        grid.querySelectorAll('[data-sp-edit]').forEach((b) => {
+          b.addEventListener('click', () => openEditSportModal(Number(b.dataset.spEdit)));
+        });
+      }
+
+      function openEditSportModal(idx) {
+        const s = state.sport[idx];
+        const exTxt = (s.exercises || []).map((e) => `${e.name} | ${e.detail}`).join('\n');
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-extrabold text-slate-900">Modifier ${escapeHtml(s.day)}</h3>
+            <button id="mClose" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Fermer</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Nom de la séance</label>
+              <input id="spTitle" value="${escapeHtml(s.title)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Durée estimée</label>
+                <input id="spDur" value="${escapeHtml(s.duration)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Échauffement</label>
+                <input id="spWarm" value="${escapeHtml(s.warmup || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Exercices (Nom | Séries × reps)</label>
+              <textarea id="spEx" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">${escapeHtml(exTxt)}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button id="mCancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annuler</button>
+              <button id="mSave" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">Enregistrer</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('mClose').addEventListener('click', closeModal);
+        document.getElementById('mCancel').addEventListener('click', closeModal);
+        document.getElementById('mSave').addEventListener('click', () => {
+          s.title = document.getElementById('spTitle').value.trim() || s.title;
+          s.duration = document.getElementById('spDur').value.trim() || s.duration;
+          s.warmup = document.getElementById('spWarm').value.trim() || s.warmup;
+          const parsed = document.getElementById('spEx').value.split('\n').map((l) => {
+            const p = l.split('|');
+            if (!p[0] || !p[0].trim()) return null;
+            return { name: p[0].trim(), detail: (p[1] || '3 × 12').trim() };
+          }).filter(Boolean);
+          if (parsed.length) s.exercises = parsed;
+          persist();
+          renderSport();
+          closeModal();
+          showToast('Séance enregistrée');
+        });
+      }
+
+      document.getElementById('sportGoalInput').addEventListener('change', (e) => {
+        state.goals.sport = e.target.value.trim() || state.goals.sport;
+        persist();
+        renderSport();
+      });
+      document.getElementById('goalWorkouts').addEventListener('change', (e) => {
+        state.goals.workouts = Math.max(1, Math.min(7, Number(e.target.value) || 4));
+        persist();
+        renderSport();
+      });
+
+      /* 3. SANTÉ & FITBIT AIR */
+      function computeMetrics() {
+        const dob = new Date(state.profile.dob);
+        let age = 25;
+        if (!isNaN(dob.getTime())) {
+          const now = new Date();
+          age = now.getFullYear() - dob.getFullYear();
+          const m = now.getMonth() - dob.getMonth();
+          if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age -= 1;
+          age = Math.max(10, Math.min(110, age));
+        }
+        const w = Number(state.profile.weight) || 70;
+        const h = Number(state.profile.height) || 175;
+        const bmi = w / ((h / 100) * (h / 100));
+        const bmiLabel = bmi < 18.5 ? 'Insuffisant' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Surpoids' : 'Obésité';
+        const bmr = state.profile.sex === 'femme'
+          ? 10 * w + 6.25 * h - 5 * age - 161
+          : 10 * w + 6.25 * h - 5 * age + 5;
+        const tdee = Math.round(bmr * (Number(state.profile.activity) || 1.55));
+        const prot = Math.round(w * 1.7);
+
+        const sleepScore = Math.min(100, Math.round((Number(state.fitbit.sleep) / 8) * 100));
+        const hrScore = Math.max(40, Math.min(100, Math.round(100 - (Number(state.fitbit.hr) - 52) * 2)));
+        const recovery = Math.round(sleepScore * 0.6 + hrScore * 0.4);
+        const recoveryLabel = recovery >= 80 ? 'Optimale' : recovery >= 65 ? 'Bonne' : 'À ménager';
+        return { age, bmi: bmi.toFixed(1), bmiLabel, bmr: Math.round(bmr), tdee, prot, recovery, recoveryLabel };
+      }
+
+      function renderHealth() {
+        const m = computeMetrics();
+        document.getElementById('kpiAge').textContent = `${m.age} ans`;
+        document.getElementById('kpiBmi').textContent = m.bmi;
+        document.getElementById('kpiBmiSub').textContent = m.bmiLabel;
+        document.getElementById('kpiTdee').textContent = `${m.tdee} kcal`;
+        document.getElementById('kpiBmrSub').textContent = `BMR : ${m.bmr} kcal`;
+        document.getElementById('kpiProt').textContent = `${m.prot} g/j`;
+
+        document.getElementById('inpDob').value = state.profile.dob;
+        document.getElementById('inpSex').value = state.profile.sex;
+        document.getElementById('inpWeight').value = state.profile.weight;
+        document.getElementById('inpHeight').value = state.profile.height;
+        document.getElementById('inpActivity').value = String(state.profile.activity);
+
+        document.getElementById('fbScoreBadge').textContent = `Récupération : ${m.recovery}/100 (${m.recoveryLabel})`;
+        document.getElementById('inpFbSleep').value = state.fitbit.sleep;
+        document.getElementById('inpFbHr').value = state.fitbit.hr;
+        document.getElementById('inpFbSteps').value = state.fitbit.steps;
+        document.getElementById('goalSteps').value = state.goals.steps;
+        document.getElementById('healthGoalInput').value = state.goals.health;
+
+        const pct = Math.min(100, Math.round((Number(state.fitbit.steps) / Math.max(1, Number(state.goals.steps))) * 100));
+        document.getElementById('stepsBar').style.width = `${pct}%`;
+        document.getElementById('stepsProgressText').textContent = `${Number(state.fitbit.steps).toLocaleString('fr-FR')} / ${Number(state.goals.steps).toLocaleString('fr-FR')} pas (${pct} %)`;
+      }
+
+      ['inpDob', 'inpSex', 'inpWeight', 'inpHeight', 'inpActivity'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => {
+          state.profile.dob = document.getElementById('inpDob').value;
+          state.profile.sex = document.getElementById('inpSex').value;
+          state.profile.weight = Number(document.getElementById('inpWeight').value) || 70;
+          state.profile.height = Number(document.getElementById('inpHeight').value) || 175;
+          state.profile.activity = Number(document.getElementById('inpActivity').value) || 1.55;
+          persist();
+          renderHealth();
+        });
+      });
+
+      ['inpFbSleep', 'inpFbHr', 'inpFbSteps', 'goalSteps'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => {
+          state.fitbit.sleep = Number(document.getElementById('inpFbSleep').value) || 7;
+          state.fitbit.hr = Number(document.getElementById('inpFbHr').value) || 60;
+          state.fitbit.steps = Number(document.getElementById('inpFbSteps').value) || 8000;
+          state.goals.steps = Number(document.getElementById('goalSteps').value) || 8500;
+          persist();
+          renderHealth();
+        });
+      });
+
+      document.getElementById('healthGoalInput').addEventListener('change', (e) => {
+        state.goals.health = e.target.value.trim() || state.goals.health;
+        persist();
+      });
+
+      /* 4. COACH PERSO (GEMINI API + REPLI LOCAL CONTEXTUEL) */
+      function setCoachStatus(label, isOk, note) {
+        const b = document.getElementById('coachStatusBadge');
+        b.textContent = label;
+        b.className = isOk
+          ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-800 border border-violet-200'
+          : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        if (note) document.getElementById('coachStatusNote').textContent = note;
+      }
+
+      function scrollChat() {
+        const box = document.getElementById('chatBody');
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+
+      function renderChat(isThinking) {
+        const box = document.getElementById('chatBody');
+        box.innerHTML = state.messages.map((msg, idx) => {
+          const isUser = msg.role === 'user';
+          let actionHtml = '';
+          if (msg.action) {
+            actionHtml = msg.applied
+              ? `<div class="mt-2.5 pt-2 border-t border-violet-200 text-xs font-bold text-emerald-700">✓ Modification appliquée dans l'application</div>`
+              : `<div class="mt-2.5 pt-2 border-t border-violet-200">
+                   <div class="text-[11px] font-bold text-violet-700 mb-1.5">${escapeHtml(msg.action.label || 'Modification prête')}</div>
+                   <button data-apply-idx="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-colors">Appliquer en 1 clic</button>
+                 </div>`;
+          }
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[88%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap shadow-xs ${isUser ? 'bg-violet-600 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'}">${escapeHtml(msg.text)}${actionHtml}</div>
+            </div>`;
+        }).join('');
+
+        if (isThinking) {
+          box.innerHTML += `
+            <div class="flex justify-start">
+              <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-1.5 shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-violet-600 dot-1"></span>
+                <span class="w-2 h-2 rounded-full bg-violet-600 dot-2"></span>
+                <span class="w-2 h-2 rounded-full bg-violet-600 dot-3"></span>
+                <span class="text-xs text-slate-500 ml-1">Réflexion…</span>
+              </div>
+            </div>`;
+        }
+
+        document.getElementById('undoBtn').disabled = state.undoStack.length === 0;
+        box.querySelectorAll('[data-apply-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => applyAction(Number(btn.dataset.applyIdx)));
+        });
+        scrollChat();
+      }
+
+      function applyAction(idx) {
+        const msg = state.messages[idx];
+        if (!msg || !msg.action || msg.applied) return;
+        state.undoStack.push({
+          meals: JSON.parse(JSON.stringify(state.meals)),
+          sport: JSON.parse(JSON.stringify(state.sport)),
+          goals: JSON.parse(JSON.stringify(state.goals))
+        });
+
+        const a = msg.action;
+        if (a.type === 'meal') {
+          const dIdx = typeof a.dayIndex === 'number' ? a.dayIndex : DAYS.findIndex((d) => d.toLowerCase() === String(a.day || '').toLowerCase());
+          const slot = String(a.slot || '').toLowerCase() === 'midi' ? 'midi' : 'soir';
+          if (state.meals[dIdx]) {
+            const target = state.meals[dIdx][slot];
+            target.title = a.title || target.title;
+            target.prep = a.prep || target.prep;
+            if (a.kcal) target.kcal = Number(a.kcal);
+            if (a.prot) target.prot = Number(a.prot);
+            if (Array.isArray(a.ingredients) && a.ingredients.length) target.ingredients = a.ingredients;
+            if (Array.isArray(a.steps) && a.steps.length) target.steps = a.steps;
+            target.done = false;
+          }
+        } else if (a.type === 'workout') {
+          const sIdx = typeof a.dayIndex === 'number' ? a.dayIndex : DAYS.findIndex((d) => d.toLowerCase() === String(a.day || '').toLowerCase());
+          if (state.sport[sIdx]) {
+            const sp = state.sport[sIdx];
+            if (a.title) sp.title = a.title;
+            if (a.duration) sp.duration = a.duration;
+            if (a.warmup) sp.warmup = a.warmup;
+            if (Array.isArray(a.exercises) && a.exercises.length) sp.exercises = a.exercises;
+            sp.done = false;
+          }
+        } else if (a.type === 'goal' && a.goalKey && a.goalValue) {
+          state.goals[a.goalKey] = a.goalValue;
+        }
+
+        msg.applied = true;
+        persist();
+        renderNutrition();
+        renderSport();
+        renderHealth();
+        renderChat(false);
+        showToast('Modification appliquée dans l’application !');
+      }
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        const prev = state.undoStack.pop();
+        if (!prev) return;
+        state.meals = prev.meals;
+        state.sport = prev.sport;
+        state.goals = prev.goals;
+        persist();
+        renderNutrition();
+        renderSport();
+        renderHealth();
+        renderChat(false);
+        showToast('Dernière action annulée');
+      });
+
+      function localSmartFallback(question) {
+        const q = question.toLowerCase();
+        const m = computeMetrics();
+        const dayIdx = DAYS.findIndex((d) => q.includes(d.toLowerCase()));
+        const idx = dayIdx >= 0 ? dayIdx : 2; // Mercredi par défaut si non précisé
+
+        if (q.includes('tdee') || q.includes('bmr') || q.includes('imc') || q.includes('prot')) {
+          return {
+            text: `Voici vos métriques actuelles (${m.age} ans) :\n• IMC : ${m.bmi} (${m.bmiLabel})\n• BMR (Mifflin-St Jeor) : ${m.bmr} kcal\n• TDEE estimé : ${m.tdee} kcal / jour\n• Besoin en protéines (1,7 g/kg) : ${m.prot} g / jour.`,
+            action: null
+          };
+        }
+        if (q.includes('genou') || q.includes('séance') || q.includes('sport') || q.includes('adapte')) {
+          const sp = state.sport[dayIdx >= 0 ? dayIdx : 4];
+          return {
+            text: `Pour ménager votre genou sur la séance de ${sp.day}, je vous propose de remplacer les impacts et flexions profondes par du renforcement du haut du corps et du gainage doux.`,
+            action: {
+              type: 'workout',
+              day: sp.day,
+              title: 'Haut du corps & Gainage (sans impact)',
+              duration: '25 min',
+              warmup: '5 min mobilité épaules & dos',
+              exercises: [
+                { name: 'Pompes inclinées', detail: '3 × 10 reps' },
+                { name: 'Dips sur chaise (jambes tendues)', detail: '3 × 10 reps' },
+                { name: 'Planche abdominale', detail: '3 séries maintien' },
+                { name: 'Superman (lombaires)', detail: '3 × 12 reps' }
+              ],
+              label: `Adapter la séance de ${sp.day}`
+            }
+          };
+        }
+        if (q.includes('dîner') || q.includes('soir') || q.includes('midi') || q.includes('repas') || q.includes('végé') || q.includes('remplace')) {
+          const slot = q.includes('midi') ? 'midi' : 'soir';
+          const dayName = DAYS[idx];
+          return {
+            text: `Je vous propose de remplacer ${dayName} (${slot === 'midi' ? 'Midi' : 'Soir'}) par un plat rapide, végétarien et riche en protéines : Bowl tofu mariné, pois chiches & brocoli.`,
+            action: {
+              type: 'meal',
+              day: dayName,
+              slot,
+              title: 'Bowl tofu mariné, pois chiches & brocoli',
+              prep: '18 min',
+              kcal: 540,
+              prot: 34,
+              ingredients: [
+                { name: 'Tofu ferme', qty: '150 g', aisle: 'Viandes/Poissons & Œufs' },
+                { name: 'Pois chiches cuits', qty: '120 g', aisle: 'Féculents & Légumineuses' },
+                { name: 'Brocoli', qty: '150 g', aisle: 'Fruits & Légumes' },
+                { name: 'Sauce soja', qty: '1 c.à.s', aisle: 'Épicerie & Frais' }
+              ],
+              steps: ['Couper le tofu en dés et le faire dorer 6 min avec la sauce soja.', 'Ajouter les pois chiches égouttés et le brocoli vapeur.', 'Servir chaud avec un filet de citron.'],
+              label: `Remplacer ${dayName} (${slot === 'midi' ? 'Midi' : 'Soir'})`
+            }
+          };
+        }
+        if (q.includes('fitbit') || q.includes('sommeil') || q.includes('pas') || q.includes('fc')) {
+          return {
+            text: `Bilan Google Fitbit Air :\n• Sommeil : ${state.fitbit.sleep} h\n• FC repos : ${state.fitbit.hr} bpm\n• Pas : ${state.fitbit.steps} / ${state.goals.steps}\n• Indice de récupération estimé : ${m.recovery}/100 (${m.recoveryLabel}).`,
+            action: null
+          };
+        }
+        return {
+          text: `Repères actuels pour répondre à "${question}" : TDEE ${m.tdee} kcal, protéines ${m.prot} g/j, récupération Fitbit ${m.recovery}/100. Précisez si vous souhaitez modifier un repas (ex: "Remplace le dîner de mercredi") ou une séance de sport.`,
+          action: null
+        };
+      }
+
+      async function callGemini(userText) {
+        const apiKey = (state.apiKey || '').trim();
+        if (!apiKey) throw new Error('NO_KEY');
+        const apiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        const m = computeMetrics();
+
+        const systemPrompt =
+          'Tu es FitCare & Nutri, coach sportif et nutritionniste en français. Réponds de façon rapide, claire et strictement ciblée sur la question.\n' +
+          'En nutrition, uniquement Midi et Soir. En sport, aucun chronomètre ni minuteur.\n' +
+          'Si l’utilisateur demande une modification (repas, séance ou objectif), explique brièvement puis termine par un bloc JSON strict entouré de ```json et ``` :\n' +
+          '{"action":{"type":"meal","day":"Mercredi","slot":"soir","title":"...","prep":"20 min","kcal":540,"prot":34,"ingredients":[{"name":"...","qty":"...","aisle":"Fruits & Légumes"}],"steps":["..."],"label":"Remplacer Mercredi (Soir)"}}\n' +
+          'Rayons autorisés : "Fruits & Légumes", "Viandes/Poissons & Œufs", "Féculents & Légumineuses", "Épicerie & Frais".\n' +
+          'Ou {"action":{"type":"workout","day":"Vendredi","title":"...","duration":"25 min","warmup":"...","exercises":[{"name":"...","detail":"3 × 10"}],"label":"Adapter Vendredi"}}\n' +
+          'Ou {"action":{"type":"goal","goalKey":"nutrition|sport|health","goalValue":"...","label":"Mettre à jour objectif"}}';
+
+        const context = JSON.stringify({
+          profil: state.profile,
+          metriques: m,
+          fitbitAir: state.fitbit,
+          objectifs: state.goals
+        });
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 30000);
+
+        try {
+          const options = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: controller.signal,
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [
+                { role: 'user', parts: [{ text: `[CONTEXTE]\n${context}\n\n[QUESTION]\n${userText}` }] }
+              ]
+            })
+          };
+          let res = await fetch(apiUrl('gemini-3-flash-preview'), options);
+          // Modèle retiré par Google : on passe automatiquement au modèle Flash du moment
+          if (res.status === 404) res = await fetch(apiUrl('gemini-flash-latest'), options);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!raw) throw new Error('Réponse vide');
+
+          let action = null;
+          let clean = raw;
+          const match = raw.match(/```json\s*([\s\S]*?)\s*```/);
+          if (match && match[1]) {
+            try {
+              const parsed = JSON.parse(match[1]);
+              action = parsed.action || null;
+              clean = raw.replace(match[0], '').trim();
+            } catch (e) {}
+          }
+          return { text: clean || 'Voici la modification proposée :', action };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      const NO_KEY_NOTE = 'Réponses locales simplifiées. Pour activer l’IA, ajoutez votre clé via « Clé API Gemini ».';
+      function refreshKeyStatus() {
+        if (state.apiKey) setCoachStatus('IA Gemini configurée', true, 'Réponses basées sur votre profil, vos métriques, Fitbit Air et vos objectifs.');
+        else setCoachStatus('Sans IA', false, NO_KEY_NOTE);
+      }
+
+      let busy = false;
+      async function sendChat(text) {
+        const clean = String(text || '').trim();
+        if (!clean || busy) return;
+        busy = true;
+        document.getElementById('chatSendBtn').disabled = true;
+
+        state.messages.push({ role: 'user', text: clean, action: null, applied: false });
+        persist();
+        renderChat(true);
+
+        try {
+          const reply = await callGemini(clean);
+          setCoachStatus('IA Gemini active', true, 'Connecté en direct à Gemini avec vos métriques actuelles.');
+          state.messages.push({ role: 'bot', text: reply.text, action: reply.action, applied: false });
+        } catch (err) {
+          const fb = localSmartFallback(clean);
+          const e = String((err && err.message) || '');
+          const why = e === 'NO_KEY' ? NO_KEY_NOTE
+            : !navigator.onLine ? 'Pas de connexion internet : réponse locale simplifiée.'
+            : /HTTP (400|401|403)/.test(e) ? 'Clé API refusée par Google : vérifiez-la via « Clé API Gemini ». Réponse locale simplifiée.'
+            : /HTTP 429/.test(e) ? 'Quota Gemini atteint : réessayez plus tard. Réponse locale simplifiée.'
+            : 'Gemini ne répond pas pour le moment : réponse locale simplifiée.';
+          setCoachStatus(e === 'NO_KEY' ? 'Sans IA' : 'Repli local', false, why);
+          state.messages.push({ role: 'bot', text: fb.text, action: fb.action, applied: false });
+        }
+
+        persist();
+        renderChat(false);
+        busy = false;
+        document.getElementById('chatSendBtn').disabled = false;
+      }
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        const v = inp.value;
+        inp.value = '';
+        sendChat(v);
+      });
+
+      document.querySelectorAll('.quick-chip').forEach((c) => {
+        c.addEventListener('click', () => sendChat(c.dataset.prompt));
+      });
+
+      document.getElementById('toggleKeyBtn').addEventListener('click', () => {
+        document.getElementById('apiKeyDrawer').classList.toggle('hidden');
+      });
+
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('apiKeyInput').addEventListener('change', (e) => {
+        state.apiKey = e.target.value.trim();
+        persist();
+        refreshKeyStatus();
+        showToast(state.apiKey ? 'Clé API enregistrée localement' : 'Clé API retirée');
+      });
+
+      /* Initialisation */
+      renderNutrition();
+      renderSport();
+      renderHealth();
+      renderChat(false);
+      refreshKeyStatus();
+
+      /* Installation (PWA) */
+      const installBtn = document.getElementById('installBtn');
+      const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let installEvent = null;
+      if (isIOS && !installed) installBtn.classList.remove('hidden');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        installEvent = e;
+        installBtn.classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        showToast('Application installée');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (installEvent) {
+          const ev = installEvent;
+          installEvent = null;
+          installBtn.classList.add('hidden');
+          ev.prompt();
+          return;
+        }
+        openModal(`
+          <h3 class="text-lg font-extrabold text-slate-900">Installer sur iPhone ou iPad</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 mt-3 text-sm text-slate-700">
+            <li>Ouvrez cette page dans Safari.</li>
+            <li>Touchez le bouton Partager.</li>
+            <li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li>
+          </ol>
+          <p class="text-xs text-slate-500 mt-3">Saisissez votre profil et votre clé API ensuite, dans l’application installée : elle ne reprend pas ce qui a été saisi dans Safari.</p>
+          <div class="flex justify-end mt-4"><button id="mClose" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Compris</button></div>
+        `);
+        document.getElementById('mClose').addEventListener('click', closeModal);
+      });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      if (installed && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    })();
+  </script>
+</body>
+</html>
