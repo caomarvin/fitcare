@@ -1,8 +1,8 @@
 /* FitCare & Nutri : fonctionnement hors ligne.
    La page est toujours reprise en ligne quand il y a du réseau ; augmenter VERSION si une icône, la police ou app.css change. */
 const PREFIX = 'fitcare-';
-const VERSION = PREFIX + 'v1';
-const FILES = ['./', 'app.css', 'inter.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const VERSION = PREFIX + 'v2';
+const FILES = ['./', 'app.css', 'inter.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
