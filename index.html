@@ -49,6 +49,9 @@
     #plTime { font-size:5.5rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
     #player button { padding:.8rem 1.2rem; border-radius:.8rem; border:1px solid #e5dacb; font-weight:700; }
     #plPause { background:#fffdf9; color:#5b21b6; }
+    .band { position:sticky; top:var(--hh,64px); z-index:20; display:flex; gap:.6rem; align-items:flex-end; background:#fffdf9; border:1px solid #e5dacb; border-radius:1rem; padding:.7rem; }
+    .band .grow { flex:1; min-width:0; } .band .grow > div { margin-top:0; } .band .kg { width:6rem; }
+    .band label { margin-bottom:.2rem; } .band input { padding-top:.4rem; padding-bottom:.4rem; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -85,6 +88,12 @@
 
     <!-- 1. ONGLET NUTRITION -->
     <section id="panel-nutrition" class="tab-panel animate-fade space-y-5">
+<div class="band"><div class="grow"><div class="mt-4">
+          <label for="nutriGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif nutritionnel</label>
+          <input id="nutriGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium transition-all" />
+        </div>
+
+        </div><div class="kg"><label for="nutriWeight" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Poids (kg)</label><input id="nutriWeight" type="number" min="30" max="250" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div></div>
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -92,11 +101,6 @@
             <p class="text-sm text-slate-500 mt-0.5">14 recettes complètes pour la semaine et liste de courses automatique.</p>
           </div>
           <span id="nutriBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0 / 14 validés</span>
-        </div>
-
-        <div class="mt-4">
-          <label for="nutriGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif nutritionnel</label>
-          <input id="nutriGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium transition-all" />
         </div>
 
         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200/60">
@@ -156,6 +160,16 @@
 
     <!-- 2. ONGLET SPORT (LECTEUR CHRONOMÉTRÉ) -->
     <section id="panel-sport" class="tab-panel hidden animate-fade space-y-5">
+<div class="band"><div class="grow"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="sm:col-span-2">
+            <label for="sportGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif sport</label>
+            <input id="sportGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label for="goalWorkouts" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Séances cibles / sem</label>
+            <input id="goalWorkouts" type="number" min="1" max="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+        </div></div></div>
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -165,16 +179,7 @@
           <span id="sportBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">0 / 7 validées</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-          <div class="sm:col-span-2">
-            <label for="sportGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Objectif sport</label>
-            <input id="sportGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
-          </div>
-          <div>
-            <label for="goalWorkouts" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Séances cibles / sem</label>
-            <input id="goalWorkouts" type="number" min="1" max="7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium" />
-          </div>
-        </div>
+        
 
         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4 border border-slate-200/60">
           <div id="sportBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -271,6 +276,7 @@
           </div>
           <p id="coachStatusNote" class="text-xs text-slate-500 mt-1">Réponses rapides basées sur votre profil, vos métriques, vos 14 repas et vos 7 séances.</p>
 
+          <details class="mt-2 text-xs text-slate-500"><summary class="font-bold">Journal des modifications</summary><ul id="journal"></ul></details>
           <select id="modelSelect" aria-label="Modèle Gemini" class="mt-2 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs">
             <option value="gemini-flash-latest">Gemini Flash (équilibré)</option>
             <option value="gemini-flash-lite-latest">Gemini Flash-Lite (le plus rapide)</option>
@@ -348,6 +354,7 @@
         'Épicerie & Frais'
       ];
 
+      const RECIPES = {"Bowl quinoa, poulet grillé & avocat": "Rincer le quinoa 30 s, puis le cuire 12 min à feu doux dans deux fois son volume d’eau salée.|Couvrir hors du feu 5 min et égrener à la fourchette.|Sécher le poulet, l’aplatir à 2 cm, saler, poivrer.|Le griller à feu moyen-vif dans l’huile, 6 min par face, jusqu’à ce que le centre ne soit plus rosé.|Le laisser reposer 3 min puis le trancher (il reste juteux).|Couper tomates et avocat, assembler le bol et servir.", "Saumon au four, patate douce & brocolis": "Préchauffer le four à 200 °C.|Couper la patate douce en cubes de 2 cm, enrober de la moitié de l’huile et enfourner 15 min.|Détailler le brocoli en petits bouquets et les ajouter sur la plaque avec le reste d’huile.|Poser le saumon au centre, saler, poivrer, arroser de citron.|Cuire encore 12 à 15 min : le poisson doit s’effeuiller facilement.|Servir avec un dernier filet de citron.", "Pâtes complètes, thon & sauce tomate basilic": "Porter une grande casserole d’eau salée à ébullition.|Cuire les pâtes 1 min de moins que le temps du paquet.|Pendant ce temps, faire revenir l’ail haché 1 min à feu doux avec un peu d’eau.|Ajouter coulis et basilic, mijoter 8 min.|Incorporer le thon égoutté et réchauffer 2 min.|Mélanger avec les pâtes et une louche d’eau de cuisson pendant 1 min.", "Omelette aux champignons, épinards & feta": "Nettoyer et émincer les champignons.|Les dorer 5 min à feu vif, sans les remuer la première minute.|Ajouter les épinards et laisser tomber 2 min, puis égoutter l’excès d’eau.|Battre les œufs 30 s avec du poivre.|Verser sur les légumes à feu doux et cuire 4 à 5 min jusqu’à ce que les œufs soient pris.|Émietter la feta (salée, donc pas d’ajout de sel), plier et servir.", "Riz basmati, dinde au curry & courgettes": "Rincer le riz et le cuire 11 min à couvert dans 1,5 volume d’eau.|Couper la dinde en lamelles et la courgette en demi-rondelles.|Saisir la dinde 5 min à feu vif, puis réserver.|Dans la même poêle, cuire la courgette 6 min.|Remettre la dinde, ajouter curry et crème, mijoter 4 min à feu doux jusqu’à cuisson à cœur.|Laisser reposer le riz 5 min et servir.", "Dahl de lentilles corail & yaourt grec": "Rincer les lentilles jusqu’à ce que l’eau soit presque claire.|Émincer l’oignon et le faire fondre 4 min.|Ajouter le cumin et remuer 30 s pour libérer l’arôme.|Ajouter lentilles, coulis et 300 ml d’eau, porter à frémissement.|Cuire 18 min à feu doux en remuant ; ajouter de l’eau si le mélange attache.|Saler à la fin et servir avec le yaourt.", "Wrap complet poulet, houmous & crudités": "Couper le poulet en fines lanières.|Les cuire 6 à 8 min à feu moyen-vif, jusqu’à cuisson complète.|Tailler le concombre en bâtonnets et les sécher.|Tiédir la tortilla 20 s par face pour l’assouplir.|Étaler le houmous, disposer poulet et concombre au centre.|Rabattre les côtés, rouler serré et couper en deux.", "Cabillaud citronné, haricots verts & riz complet": "Lancer le riz dans l’eau bouillante salée et compter le temps du paquet (environ 25 min).|Préchauffer le four à 190 °C.|Équeuter les haricots et les cuire 10 min à la vapeur.|Sécher le cabillaud, poivrer, couvrir de tranches de citron.|Enfourner 12 à 15 min : la chair doit être opaque et se détacher en lamelles.|Égoutter le riz et servir avec le jus de cuisson.", "Salade niçoise express (thon, œuf, pommes de terre)": "Cuire les pommes de terre entières 20 min à partir de l’eau froide salée.|Cuire l’œuf 9 min à l’eau bouillante.|Refroidir l’œuf 5 min sous l’eau froide puis l’écaler.|Couper les pommes de terre tièdes en quartiers et les tomates en deux.|Égoutter le thon.|Assembler et ajouter la vinaigrette juste avant de servir.", "Poêlée volaille, pois chiches & poivrons": "Émincer oignon et poivron, couper le poulet en cubes de 2 cm.|Saisir le poulet 6 min à feu vif, puis réserver.|Faire revenir oignon et poivron 7 min à feu moyen.|Rincer les pois chiches et les ajouter 4 min.|Remettre le poulet avec 3 c. à s. d’eau, couvrir 3 min jusqu’à cuisson à cœur.|Poivrer, ajouter paprika ou herbes et servir.", "Poke bowl saumon, riz & avocat": "Rincer le riz, le cuire 11 min et le laisser tiédir 10 min.|Pour une version sûre, cuire le saumon 4 min par face ; cru, n’utiliser qu’un poisson préalablement congelé (7 jours au congélateur domestique).|Émietter ou couper le saumon en cubes.|Trancher concombre et avocat.|Disposer le tout sur le riz.|Napper de sauce soja au moment de servir.", "Tartines chèvre frais, courgettes & œuf mollet": "Couper la courgette en rondelles de 5 mm.|Les griller 3 min par face.|Plonger l’œuf dans l’eau bouillante 6 min.|Le passer sous l’eau froide puis l’écaler délicatement.|Toaster le pain 2 min et tartiner de chèvre.|Ajouter courgettes, œuf coupé en deux et poivre.", "Poulet rôti aux herbes, pommes de terre & haricots": "Préchauffer le four à 200 °C.|Couper les pommes de terre en quartiers et les enfourner 20 min avec l’ail en chemise.|Frotter le poulet d’herbes, sel et poivre.|L’ajouter sur la plaque et cuire 20 à 25 min, jusqu’à ce que le jus soit clair (74 °C à cœur).|Cuire les haricots 10 min à la vapeur.|Laisser reposer le poulet 5 min et servir avec l’ail écrasé.", "Velouté de patate douce & feta": "Éplucher et couper la patate douce en dés, émincer l’oignon.|Faire suer l’oignon 4 min à feu doux.|Ajouter la patate douce et couvrir d’eau à hauteur (environ 400 ml).|Cuire 18 min jusqu’à ce qu’un couteau s’enfonce sans résistance.|Mixer avec le yaourt en ajustant la texture avec de l’eau chaude.|Servir avec la feta émiettée et du poivre.", "Bowl tofu, quinoa & brocoli": "Rincer le quinoa et le cuire 12 min à l’eau salée.|Presser le tofu 5 min dans du papier absorbant et le couper en dés.|Le dorer 8 min en le retournant.|Cuire le brocoli 7 min à la vapeur.|Égrener le quinoa après 5 min de repos.|Assembler, assaisonner d’épices et servir.", "Curry de lentilles corail": "Rincer les lentilles.|Toaster 1 c. à c. de curry 30 s à sec.|Ajouter lentilles, lait de coco et 250 ml d’eau.|Cuire 15 min à feu doux en remuant.|Ajouter les épinards et cuire 3 min.|Rectifier le sel et servir.", "Salade pois chiches & feta": "Rincer et égoutter les pois chiches.|Les dorer 8 min avec du paprika (facultatif mais croustillant).|Couper concombre et tomates en dés.|Saler légèrement le concombre, attendre 5 min et égoutter.|Mélanger les légumes et les pois chiches.|Ajouter la feta au dernier moment.", "Omelette champignons & pommes de terre": "Couper les pommes de terre en dés de 1 cm.|Les cuire 5 min à l’eau puis les égoutter.|Les dorer 8 min à la poêle.|Ajouter les champignons émincés et cuire 5 min.|Verser les œufs battus et cuire 5 min à feu doux jusqu’à prise complète.|Reposer 1 min et servir.", "Wrap haricots rouges & avocat": "Rincer les haricots.|Les chauffer 5 min avec cumin et 2 c. à s. d’eau.|En écraser la moitié à la fourchette pour lier.|Trancher l’avocat.|Tiédir les tortillas 20 s par face.|Garnir, rouler serré et dorer 1 min côté pli.", "Poêlée de tempeh & riz complet": "Cuire le riz complet environ 25 min.|Couper le tempeh en dés.|Le cuire 5 min à la vapeur pour adoucir son goût.|Le dorer 7 min à la poêle.|Ajouter le poivron émincé et cuire 7 min.|Déglacer avec un peu d’eau et servir sur le riz.", "Pâtes complètes, ricotta & épinards": "Cuire les pâtes 1 min de moins que le paquet.|Faire tomber les épinards 3 min à la poêle.|Garder une louche d’eau de cuisson.|Détendre la ricotta avec 3 c. à s. de cette eau.|Égoutter les pâtes et mélanger le tout 1 min à feu doux.|Poivrer, ajouter de la muscade et servir.", "Soupe de pois cassés & tartine": "Rincer les pois cassés.|Éplucher et trancher les carottes.|Démarrer pois et carottes dans 600 ml d’eau froide.|Cuire 45 à 60 min à frémissement, en écumant au début.|Mixer et saler à la fin.|Griller le pain, tartiner de fromage frais et servir.", "Buddha bowl edamame & patate douce": "Préchauffer le four à 200 °C.|Rôtir la patate douce en cubes 25 min.|Cuire les edamame 5 min à l’eau bouillante.|Émincer finement le chou rouge.|Masser le chou 1 min avec citron ou vinaigre.|Disposer en bol et assaisonner.", "Shakshuka & pain complet": "Émincer le poivron.|Le faire fondre 8 min à feu moyen.|Ajouter la sauce tomate, cumin et paprika, mijoter 8 min.|Creuser trois nids et y casser les œufs.|Couvrir et cuire 7 à 8 min, jusqu’à ce que blancs et jaunes soient pris.|Griller le pain et servir.", "Chili végétarien au soja": "Réhydrater le soja 10 min dans de l’eau chaude, puis bien le presser.|Le dorer 5 min.|Ajouter les tomates en dés, cumin et piment doux.|Incorporer les haricots rincés et 150 ml d’eau.|Mijoter 20 min à couvert en remuant.|Saler en fin de cuisson et servir.", "Taboulé lentilles & skyr": "Rincer et bien égoutter les lentilles.|Couper le concombre en petits dés.|Zester puis presser le citron.|Mélanger lentilles, concombre, jus et herbes.|Reposer 10 min au frais.|Servir avec le skyr assaisonné du zeste et de poivre.", "Nouilles sautées tofu & légumes": "Cuire les nouilles selon le paquet et les rincer à l’eau froide.|Presser et couper le tofu en dés.|Le dorer 8 min puis réserver.|Sauter la carotte en julienne 5 min.|Ajouter nouilles, tofu et sauce soja, remuer 3 min à feu vif.|Servir aussitôt.", "Gratin courgettes, œufs & emmental": "Préchauffer le four à 190 °C.|Trancher les courgettes et les précuire 8 min à la poêle.|Les égoutter pour éviter un gratin aqueux.|Battre les œufs avec poivre et muscade.|Verser sur les courgettes, parsemer d’emmental et cuire 20 à 25 min.|Reposer 5 min et servir avec le pain."};
       function escapeHtml(str) {
         return String(str == null ? '' : str)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -686,9 +693,9 @@ Nouilles sautées tofu & légumes|620|32|Nouilles complètes,80 g,2;Tofu ferme,1
 Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;Emmental râpé,40 g,3;Pain complet,50 g,2`.split('\n');
       function vegMeal(i) {
         const p = VEG[i].split('|');
-        return { title: p[0], prep: '25 min', kcal: Number(p[1]), prot: Number(p[2]), done: false,
+        return { title: p[0], prep: ({ 'Soupe de pois cassés & tartine': '70 min', 'Gratin courgettes, œufs & emmental': '50 min', 'Chili végétarien au soja': '45 min', 'Poêlée de tempeh & riz complet': '40 min' })[p[0]] || '30 min', kcal: Number(p[1]), prot: Number(p[2]), done: false,
           ingredients: p[3].split(';').map((x) => { const y = x.split(','); return { name: y[0], qty: y[1], aisle: AISLES[y[2]] }; }),
-          steps: ['Laver et découper les ingrédients.', 'Cuire les féculents, légumineuses sèches ou légumes longs à cuire selon l’emballage.', 'Cuire ou réchauffer la source de protéines (œufs bien cuits, tofu doré).', 'Assembler, assaisonner avec herbes, épices et un filet d’huile de colza.'] };
+          steps: RECIPES[p[0]] ? RECIPES[p[0]].split('|') : ['Laver et découper les ingrédients.', 'Cuire les féculents, légumineuses sèches ou légumes longs à cuire selon l’emballage.', 'Cuire ou réchauffer la source de protéines (œufs bien cuits, tofu doré).', 'Assembler, assaisonner avec herbes, épices et un filet d’huile de colza.'] };
       }
       const VEG_ACTION = { type: 'vegetarian', label: 'Passer les 14 repas en 100 % végétarien' };
 
@@ -720,9 +727,9 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         const total = s.exercises.reduce((a, e) => { const t = timing(e.detail); return a + t.sets * (t.work + 20); }, 300);
         openModal(`<h3 class="text-lg font-extrabold">${escapeHtml(s.day)} : ${escapeHtml(s.title)}</h3>
           <p class="text-sm text-slate-500">Environ ${Math.round(total / 60)} min avec le chrono. Échauffement 5 min : ${escapeHtml(s.warmup)}</p>
-          ${s.exercises.map((e) => { const g = guideFor(e.name), t = timing(e.detail); return `<div class="mt-3 pt-3 border-t border-slate-200 text-sm">
+          ${s.exercises.map((e) => { const base = guideFor(e.name), g = [0, e.posture || base[1], e.execution || base[2], e.safety || base[3]].map((x) => escapeHtml(String(x || ''))), t = timing(e.detail); return `<div class="mt-3 pt-3 border-t border-slate-200 text-sm">
             <strong>${escapeHtml(e.name)}</strong><br>${escapeHtml(e.detail)} ; ${t.sets} × ${clock(t.work)}, repos 20 s
-            <p><b>Posture :</b> ${g[1]}</p><p><b>Exécution :</b> ${g[2]}</p><p><b>Sécurité :</b> ${g[3]}</p></div>`; }).join('')}
+            <p><b>Posture :</b> ${g[1]}</p><p><b>Exécution :</b></p><ol class="list-decimal pl-5">${g[2].split(/\. |, (?=puis|descendez|montez|revenez|alternez)/).filter(Boolean).map((x) => `<li>${x.replace(/\.$/, '')}</li>`).join('')}</ol><p><b>Sécurité :</b> ${g[3]}</p></div>`; }).join('')}
           <div class="flex gap-2 justify-end mt-4"><button id="mClose" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-sm">Fermer</button><button id="mStart" class="px-5 py-2 rounded-xl bg-violet-600 text-white font-bold text-sm">Démarrer</button></div>`);
         document.getElementById('mClose').onclick = closeModal;
         document.getElementById('mStart').onclick = () => { closeModal(); startPlayer(idx); };
@@ -744,9 +751,10 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         const queue = [{ name: 'Échauffement', info: s.warmup, work: 300 }];
         s.exercises.forEach((e) => {
           const t = timing(e.detail);
+          if (e.seconds) t.work = Math.max(5, Number(e.seconds) || t.work);
           for (let k = 1; k <= t.sets; k++) {
             queue.push({ name: 'Repos', info: 'Préparez : ' + e.name, work: 20, rest: true });
-            queue.push({ name: e.name, info: `Série ${k}/${t.sets} · ${e.detail}. ${guideFor(e.name)[3]}`, work: t.work });
+            queue.push({ name: e.name, info: `Série ${k}/${t.sets} · ${e.detail}. ${e.safety || guideFor(e.name)[3]}`, work: t.work });
           }
         });
         const box = document.getElementById('player');
@@ -956,7 +964,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-500 mb-1">Étapes (1 par ligne)</label>
-              <textarea id="emStp" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">${escapeHtml(stpTxt)}</textarea>
+              <textarea id="emStp" rows="9" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">${escapeHtml(stpTxt)}</textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button id="mCancel" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Annuler</button>
@@ -1350,67 +1358,91 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         scrollChat();
       }
 
-      function applyAction(idx) {
-        const msg = state.messages[idx];
-        if (!msg || !msg.action || msg.applied) return;
-        state.undoStack.push({
-          meals: JSON.parse(JSON.stringify(state.meals)),
-          sport: JSON.parse(JSON.stringify(state.sport)),
-          goals: JSON.parse(JSON.stringify(state.goals))
-        });
-
-        const a = msg.action;
-        if (a.type === 'vegetarian') {
+      function upgradeSteps(m) {
+        const base = DEFAULT_STATE.meals.reduce((a, d) => a.concat(d.midi, d.soir), []).find((x) => x.title === m.title);
+        const old = (m.steps || [])[0] === 'Laver et découper les ingrédients.' || (base && JSON.stringify(base.steps) === JSON.stringify(m.steps));
+        if (RECIPES[m.title] && old) m.steps = RECIPES[m.title].split('|');
+      }
+      const dayOf = (a) => typeof a.dayIndex === 'number' ? a.dayIndex : DAYS.findIndex((d) => d.toLowerCase() === String(a.day || '').toLowerCase());
+      function setMeal(a) {
+        const d = state.meals[dayOf(a)];
+        if (!d) return false;
+        const t = d[String(a.slot || '').toLowerCase() === 'midi' ? 'midi' : 'soir'];
+        if (a.title) t.title = String(a.title);
+        if (a.prep) t.prep = String(a.prep);
+        if (a.kcal) t.kcal = Number(a.kcal);
+        if (a.prot) t.prot = Number(a.prot);
+        if (Array.isArray(a.ingredients) && a.ingredients.length) t.ingredients = a.ingredients.map((i) => ({ name: String(i.name), qty: String(i.qty), aisle: normalizeAisle(i.aisle) }));
+        if (Array.isArray(a.steps) && a.steps.length) t.steps = a.steps.map(String);
+        t.done = false;
+        return true;
+      }
+      function setWorkout(a) {
+        const s = state.sport[dayOf(a)];
+        if (!s) return false;
+        ['title', 'duration', 'warmup'].forEach((k) => { if (a[k]) s[k] = String(a[k]); });
+        if (Array.isArray(a.exercises) && a.exercises.length) s.exercises = a.exercises;
+        s.done = false;
+        return true;
+      }
+      function scaleMeals(f) {
+        state.meals.forEach((d) => [d.midi, d.soir].forEach((m) => {
+          m.kcal = Math.round(m.kcal * f);
+          m.ingredients.forEach((i) => {
+            if (normalizeAisle(i.aisle) !== 'Féculents & Légumineuses' && !/huile|avocat/i.test(i.name)) return;
+            i.qty = String(i.qty).replace(/^(\d+)(?=\s*(g|ml)\b)/, (x) => Math.round(x * f / 5) * 5);
+          });
+        }));
+      }
+      const programAction = (mode) => ({ type: 'program', mode, label: { vegetarian: 'Passer les 14 repas en 100 % végétarien', mass: 'Adapter les 14 repas : prise de masse', cut: 'Adapter les 14 repas : sèche' }[mode] });
+      function runAction(a) {
+        if (a.type === 'vegetarian' || (a.type === 'program' && a.mode === 'vegetarian')) {
           state.meals.forEach((d, i) => { d.midi = vegMeal(i * 2); d.soir = vegMeal(i * 2 + 1); });
           state.groceriesChecked = {};
           state.goals.nutrition = '100 % végétarien, Midi & Soir';
-        } else if (a.type === 'meal') {
-          const dIdx = typeof a.dayIndex === 'number' ? a.dayIndex : DAYS.findIndex((d) => d.toLowerCase() === String(a.day || '').toLowerCase());
-          const slot = String(a.slot || '').toLowerCase() === 'midi' ? 'midi' : 'soir';
-          if (state.meals[dIdx]) {
-            const target = state.meals[dIdx][slot];
-            target.title = a.title || target.title;
-            target.prep = a.prep || target.prep;
-            if (a.kcal) target.kcal = Number(a.kcal);
-            if (a.prot) target.prot = Number(a.prot);
-            if (Array.isArray(a.ingredients) && a.ingredients.length) target.ingredients = a.ingredients;
-            if (Array.isArray(a.steps) && a.steps.length) target.steps = a.steps;
-            target.done = false;
-          }
-        } else if (a.type === 'workout') {
-          const sIdx = typeof a.dayIndex === 'number' ? a.dayIndex : DAYS.findIndex((d) => d.toLowerCase() === String(a.day || '').toLowerCase());
-          if (state.sport[sIdx]) {
-            const sp = state.sport[sIdx];
-            if (a.title) sp.title = a.title;
-            if (a.duration) sp.duration = a.duration;
-            if (a.warmup) sp.warmup = a.warmup;
-            if (Array.isArray(a.exercises) && a.exercises.length) sp.exercises = a.exercises;
-            sp.done = false;
-          }
+        } else if (a.type === 'program' && (a.mode === 'mass' || a.mode === 'cut')) {
+          scaleMeals(a.mode === 'mass' ? 1.15 : 0.85);
+          state.goals.nutrition = a.mode === 'mass' ? 'Prise de masse, Midi & Soir' : 'Sèche progressive, Midi & Soir';
+        } else if (a.type === 'meal') return setMeal(a);
+        else if (a.type === 'workout') return setWorkout(a);
+        else if (a.type === 'weight') {
+          const w = Number(a.value);
+          if (!(w >= 30 && w <= 250)) return false;
+          state.profile.weight = w;
         } else if (a.type === 'goal' && ['nutrition', 'sport', 'health', 'workouts'].includes(a.goalKey) && a.goalValue) {
           state.goals[a.goalKey] = a.goalKey === 'workouts' ? Math.max(1, Math.min(7, parseInt(a.goalValue, 10) || 4)) : String(a.goalValue);
-        }
+        } else if (a.type === 'batch' && Array.isArray(a.items)) return a.items.map(runAction).some(Boolean);
+        else return false;
+        return true;
+      }
+      function renderJournal() {
+        document.getElementById('journal').innerHTML = (state.journal || []).slice(-8).reverse().map((j) => `<li>${escapeHtml(j)}</li>`).join('') || '<li>Aucune modification.</li>';
+      }
+      function syncWeight() {
+        document.getElementById('nutriWeight').value = state.profile.weight;
+        document.getElementById('inpWeight').value = state.profile.weight;
+      }
 
+      function applyAction(idx) {
+        const msg = state.messages[idx];
+        if (!msg || !msg.action || msg.applied) return;
+        const snap = JSON.parse(JSON.stringify({ meals: state.meals, sport: state.sport, goals: state.goals, weight: state.profile.weight, groceriesChecked: state.groceriesChecked }));
+        if (!runAction(msg.action)) { showToast('Proposition incomplète : reformulez la demande'); return; }
+        state.undoStack = state.undoStack.concat(snap).slice(-15);
+        state.journal = (state.journal || []).concat(`${new Date().toLocaleString('fr-CH')} : ${msg.action.label || 'Modification'}`).slice(-30);
         msg.applied = true;
-        persist();
-        renderNutrition();
-        renderSport();
-        renderHealth();
-        renderChat(false);
-        showToast('Modification appliquée dans l’application !');
+        persist(); renderNutrition(); renderSport(); renderHealth(); syncWeight(); renderJournal(); renderChat(false);
+        showToast('Modification appliquée');
       }
 
       document.getElementById('undoBtn').addEventListener('click', () => {
-        const prev = state.undoStack.pop();
-        if (!prev) return;
-        state.meals = prev.meals;
-        state.sport = prev.sport;
-        state.goals = prev.goals;
-        persist();
-        renderNutrition();
-        renderSport();
-        renderHealth();
-        renderChat(false);
+        const p = state.undoStack.pop();
+        if (!p) return;
+        state.meals = p.meals; state.sport = p.sport; state.goals = p.goals;
+        if (p.weight) state.profile.weight = p.weight;
+        if (p.groceriesChecked) state.groceriesChecked = p.groceriesChecked;
+        state.journal = (state.journal || []).concat(`${new Date().toLocaleString('fr-CH')} : dernière action annulée`).slice(-30);
+        persist(); renderNutrition(); renderSport(); renderHealth(); syncWeight(); renderJournal(); renderChat(false);
         showToast('Dernière action annulée');
       });
 
@@ -1420,6 +1452,20 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         const dayIdx = DAYS.findIndex((d) => q.includes(d.toLowerCase()));
         const idx = dayIdx >= 0 ? dayIdx : 2; // Mercredi par défaut si non précisé
 
+        const kg = q.match(/poids[^0-9]*(\d{2,3}(?:[.,]\d)?)|je (?:pèse|fais) (\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilos)/);
+        if (kg) {
+          const v = Number((kg[1] || kg[2]).replace(',', '.'));
+          return { text: `Je propose d’enregistrer votre poids à ${v} kg. Repère protéines : ${Math.round(v * 1.4)} à ${Math.round(v * 2)} g par jour si vous êtes actif.\nSource : ISSN (2017).`, action: { type: 'weight', value: v, label: `Poids : ${v} kg` } };
+        }
+        const og = question.match(/objectif\s+(nutrition\w*|sport\w*)\s*(?::|=|en|à)\s*(.+)/i);
+        if (og) {
+          const key = /^nut/i.test(og[1]) ? 'nutrition' : 'sport';
+          return { text: `Je propose ce nouvel objectif ${key === 'sport' ? 'sportif' : 'nutritionnel'} : ${og[2]}`, action: { type: 'goal', goalKey: key, goalValue: og[2], label: 'Mettre à jour l’objectif' } };
+        }
+        if (/prise de masse|s[èe]che/.test(q)) {
+          const mode = /masse/.test(q) ? 'mass' : 'cut';
+          return { text: `Je propose d’ajuster les féculents et les matières grasses d’environ ${mode === 'mass' ? '+' : '−'}15 % (estimation pour vous, poids ${state.profile.weight} kg, objectif sportif : ${state.goals.sport}). Suivez votre poids sur 2 à 3 semaines.\nConsensus ISSN : apport protéique suffisant et entraînement en résistance.`, action: programAction(mode) };
+        }
         if (/v[ée]g[ée]/.test(q) && /100|tout|semaine|programme/.test(q)) {
           return { text: 'Je propose 14 repas végétariens (avec œufs et produits laitiers) et la liste de courses correspondante. Les valeurs nutritionnelles sont des estimations.\nRepère : un régime végétarien bien planifié demande d’être attentif à la B12, au fer et aux oméga-3.\nSource : ANSES (repères alimentaires).', action: VEG_ACTION };
         }
@@ -1487,7 +1533,10 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
 
         const systemPrompt =
           'Tu es FitCare & Nutri, coach sportif et nutritionniste en français. Réponds de façon rapide, claire et strictement ciblée sur la question.\n' +
-          'En nutrition, uniquement Midi et Soir. 120 mots maximum hors JSON.\n' +
+          'En nutrition, uniquement Midi et Soir. 150 mots maximum hors JSON, structurés en points courts. Réponds uniquement à la question.\n' +
+          'Relie chaque conseil au poids, à l’objectif nutritionnel et à l’objectif sportif du contexte.\n' +
+          'Autres actions : {"type":"weight","value":70}, {"type":"program","mode":"vegetarian|mass|cut"}, {"type":"batch","items":[actions meal, workout ou goal]}. Chaque action a un "label". Un seul bloc JSON.\n' +
+          'Toute recette a des quantités et 5 à 7 étapes avec temps et cuisson. Tout exercice a name, detail, seconds, posture, execution, safety.\n' +
           'Sépare « Consensus » (cite ANSES, OMS, ISSN, ACSM, EFSA ou Mifflin-St Jeor, sans inventer de référence) et « Estimation pour vous ». Termine le texte par « Sources : … ».\n' +
           'Pour un programme 100 % végétarien, utilise exactement {"action":{"type":"vegetarian","label":"Passer en 100 % végétarien"}}.\n' +
           'Pour un objectif, goalKey peut aussi être workouts (nombre de séances).\n' +
@@ -1499,6 +1548,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
 
         const context = JSON.stringify({
           profil: state.profile,
+          echange_precedent: state.messages.slice(-5, -1).map((x) => [x.role, String(x.text).slice(0, 300)]),
           metriques: m,
           objectifs: state.goals,
           repas: state.meals.map((d) => [d.day, d.midi.title, d.soir.title]),
@@ -1506,7 +1556,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         });
 
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
+        const timer = setTimeout(() => controller.abort(), /modifi|chang|remplac|adapt|crée|propose|programme|recette|séance|semaine/i.test(userText) ? 45000 : 10000);
 
         try {
           const options = {
@@ -1572,7 +1622,9 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
             : /HTTP (400|401|403)/.test(e) ? 'Clé API refusée par Google : vérifiez-la via « Clé API Gemini ». Réponse locale simplifiée.'
             : /HTTP 404/.test(e) ? 'Modèle indisponible : choisissez-en un autre. Réponse locale simplifiée.'
             : /HTTP 5/.test(e) ? 'Serveur Gemini en erreur : réessayez dans un instant. Réponse locale simplifiée.'
-            : /abort/i.test(String(err && err.name)) ? 'Délai de 12 s dépassé : réponse locale simplifiée.'
+            : /abort/i.test(String(err && err.name)) ? 'Délai dépassé : réponse locale simplifiée.'
+            : /HTTP 40[03]/.test(e) ? 'Clé API refusée ou requête invalide : vérifiez la clé. Réponse locale simplifiée.'
+            : err instanceof TypeError ? 'Pas de réseau : réponse locale simplifiée.'
             : /HTTP 429/.test(e) ? 'Quota Gemini atteint : réessayez plus tard. Réponse locale simplifiée.'
             : 'Gemini ne répond pas pour le moment : réponse locale simplifiée.';
           setCoachStatus(e === 'NO_KEY' ? 'Sans IA' : 'Repli local', false, why);
@@ -1613,6 +1665,12 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
       modelSelect.value = state.model;
       modelSelect.onchange = () => { state.model = modelSelect.value; persist(); };
 
+      document.getElementById('nutriWeight').addEventListener('change', (e) => {
+        const w = Number(e.target.value);
+        if (w >= 30 && w <= 250) { state.profile.weight = w; persist(); renderHealth(); }
+        syncWeight();
+      });
+      document.getElementById('inpWeight').addEventListener('input', () => { setTimeout(() => { document.getElementById('nutriWeight').value = state.profile.weight; }); });
       document.getElementById('shareBtn').onclick = async () => {
         const url = location.origin + location.pathname.replace(/index\.html$/, '');
         const text = `Voici FitCare : ${url}
@@ -1621,11 +1679,13 @@ iPhone : ouvre le lien dans Safari, Partager, puis « Sur l’écran d’accueil
 Commence par remplir l’onglet Santé. Pour le coach IA, crée ta propre clé sur https://aistudio.google.com/apikey (réservé aux adultes).`;
         try {
           if (navigator.share) await navigator.share({ title: 'FitCare & Nutri', text });
-          else { await navigator.clipboard.writeText(text); showToast('Message copié : collez-le où vous voulez'); }
-        } catch (e) {
-          if (e.name !== 'AbortError') showToast('Partage impossible sur cet appareil');
-        }
+          else { await navigator.clipboard.writeText(text); showToast('Message copié'); }
+        } catch (e) { if (e.name !== 'AbortError') showToast('Partage impossible sur cet appareil'); }
       };
+      state.meals.forEach((d) => { upgradeSteps(d.midi); upgradeSteps(d.soir); });
+      persist();
+      document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+      syncWeight(); renderJournal();
 
       /* Initialisation */
       renderNutrition();
