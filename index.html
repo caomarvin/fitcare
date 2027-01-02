@@ -93,7 +93,7 @@
           <input id="nutriGoalInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium transition-all" />
         </div>
 
-        </div><div class="kg"><label for="nutriWeight" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Poids (kg)</label><input id="nutriWeight" type="number" min="30" max="250" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div></div>
+        </div><div class="kg"><label for="nutriWeight" class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Poids visé (kg)</label><input id="nutriWeight" type="number" min="30" max="250" step="0.1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div></div>
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -839,6 +839,110 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
       });
 
       /* 1. NUTRITION */
+      /* Extras : motif | kcal/100 g | protéines/100 g | poids d’une portion ou pièce (g). Valeurs moyennes arrondies. */
+      const FOODS = `œufs?|oeufs?;145;12.5;55
+bananes?;90;1.1;120
+pommes? de terre;80;2;150
+pommes?;53;0.3;150
+oranges?|clémentines?|mandarines?;47;0.9;100
+fraises?|framboises?|myrtilles?;40;0.8;100
+croissants?;415;8;60
+pains? au chocolat;420;8;70
+pain|tartines?|toasts?;260;9;40
+riz;140;3;180
+pâtes;150;5;200
+poulet|dinde;140;28;120
+steak|bœuf|boeuf|viande;200;26;120
+jambon;115;20;40
+saumon;200;21;120
+thon;110;25;100
+skyr;60;10;150
+yaourts? grec;115;4.5;150
+yaourts?|yogourts?;60;4;125
+fromage blanc|séré;75;8;150
+fromage|gruyère|emmental;390;27;30
+lait;47;3.3;200
+beurre;740;0.7;10
+huile;900;0;10
+confiture|miel;280;0.4;20
+chocolat;550;6.5;20
+amandes?|noix|noisettes?|cacahuètes?;610;20;30
+biscuits?|cookies?;480;6;15
+chips;540;6;30
+glaces?;200;3.5;60
+pizzas?;250;11;300
+frites;290;3.5;150
+avocats?;160;2;150
+shakers?|whey|protéine en poudre;390;78;30
+barres? protéinées?;370;33;55
+céréales|muesli;380;9;45
+flocons d.avoine|avoine;370;13;40
+coca|soda;42;0;330
+jus;45;0.5;200
+bières?;43;0.4;330
+vin;83;0;100`.split('\n').map((l) => { const [k, kc, p, u] = l.split(';'); return { re: new RegExp('(^|[\\s’\'])(' + k + ')($|[\\s.!])', 'i'), kc: +kc, p: +p, u: +u }; });
+      function estimate(part) {
+        const direct = part.match(/(\d+)\s*kcal(?:\D+(\d+(?:[.,]\d+)?)\s*g)?/i);
+        if (direct) return { text: part, kcal: +direct[1], prot: Number((direct[2] || '0').replace(',', '.')) };
+        const f = FOODS.find((x) => x.re.test(part));
+        if (!f) return null;
+        const q = part.match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|dl|l)?(?![a-zà-ÿ])/i);
+        let grams = f.u;
+        if (q) {
+          const n = Number(q[1].replace(',', '.')), unit = (q[2] || '').toLowerCase();
+          grams = unit ? n * { kg: 1000, g: 1, ml: 1, cl: 10, dl: 100, l: 1000 }[unit] : n * f.u;
+        }
+        return { text: part + (q && q[2] ? '' : ` (≈ ${Math.round(grams)} g)`), kcal: Math.round(f.kc * grams / 100), prot: Math.round(f.p * grams / 100) };
+      }
+      async function estimateAI(text) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey.trim() }, signal: AbortSignal.timeout(10000),
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Estime les kcal et protéines de cet aliment mangé. Réponds uniquement en JSON {"kcal":0,"prot":0}. Si ce n’est pas un aliment : {"kcal":null}. Aliment : ' + text }] }] })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = JSON.parse((await res.json()).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);
+        if (!(Number.isFinite(j.kcal) && j.kcal >= 0 && j.kcal < 5000)) return null;
+        return { text: text + ' (estimation IA)', kcal: Math.round(j.kcal), prot: Math.round(Number(j.prot) || 0) };
+      }
+      async function addExtra(idx, value) {
+        const found = [], missed = [];
+        for (const part of value.split(/,(?!\d)|\+|\n|\set\s/).map((x) => x.trim()).filter(Boolean)) {
+          let r = estimate(part);
+          if (!r && state.apiKey) r = await estimateAI(part).catch(() => null);
+          if (r) found.push(r); else missed.push(part);
+        }
+        const d = state.meals[idx];
+        d.extras = (d.extras || []).concat(found);
+        persist(); renderNutrition();
+        const box = document.querySelector(`[data-extra-in="${idx}"]`);
+        if (missed.length) { box.value = missed.join(', '); showToast('Non reconnu : précisez par ex. « 250 kcal 10 g »'); }
+      }
+      function extrasHtml(d, idx) {
+        const all = [d.midi, d.soir].concat(d.extras || []);
+        const kc = all.reduce((a, x) => a + (Number(x.kcal) || 0), 0), pr = all.reduce((a, x) => a + (Number(x.prot) || 0), 0);
+        const g = state.goals;
+        return `<div class="pt-2 border-t border-slate-200 text-xs">
+          <label class="font-bold">Mangé en plus</label>
+          <div class="flex gap-2 mt-1"><input data-extra-in="${idx}" placeholder="2 œufs, 1 banane, 30 g amandes" class="flex-1 min-w-0 px-2 py-2 rounded-lg border border-slate-200 bg-slate-50" /><button data-extra-add="${idx}" class="px-3 rounded-lg bg-violet-600 text-white font-bold">Ajouter</button></div>
+          ${(d.extras || []).map((x, k) => `<div class="flex justify-between gap-2 mt-1.5"><span>${escapeHtml(x.text)} : ${Number(x.kcal)} kcal, ${Number(x.prot)} g</span><button data-extra-del="${idx}:${k}" aria-label="Supprimer" class="px-2 font-bold">×</button></div>`).join('')}
+          <p class="mt-2 font-bold text-violet-700">Total (menus prévus + extras) : ${kc} kcal${g.kcal ? ' / ' + g.kcal : ''} · ${pr} g protéines${g.prot ? ' / ' + g.prot : ''}</p></div>`;
+      }
+      function makePlan(target) {
+        const m = computeMetrics(), w = Number(state.profile.weight), t = Number(target);
+        const bmi = t / Math.pow(Number(state.profile.height) / 100, 2);
+        if (!(t >= 30 && t <= 250)) return { error: 'Indiquez un poids visé en kg.' };
+        if (m.age < 18) return { error: 'Avant 18 ans, un objectif de poids se fixe avec un médecin ou un diététicien.' };
+        if (bmi < 18.5) return { error: `${t} kg correspondrait à un IMC inférieur à 18,5 (insuffisance pondérale selon l’OMS). Parlez-en à un médecin.` };
+        const kcal = Math.round((t < w ? Math.max(m.bmr, m.tdee - 400) : t > w ? m.tdee + 300 : m.tdee) / 10) * 10;
+        const weekly = (kcal - m.tdee) * 7 / 7700;
+        return { t, w, kcal, prot: Math.round(Math.min(w, t) * 1.6), weeks: weekly && t !== w ? Math.ceil((t - w) / weekly) : 0 };
+      }
+      function planReply(target) {
+        const p = makePlan(target);
+        if (p.error) return { text: p.error };
+        return { text: `Plan estimé : ${p.w} kg → ${p.t} kg\n• ${p.kcal} kcal et ${p.prot} g de protéines par jour\n• Durée indicative : ${p.weeks ? 'environ ' + p.weeks + ' semaines' : 'maintien'}\n• Sport : 2 à 3 séances de renforcement et 150 à 300 min d’activité modérée par semaine\nRéévaluez après 3 semaines. Midi et soir ne couvrent pas toute la journée : notez le reste dans « Mangé en plus ».\nSources : Mifflin-St Jeor (dépense), ISSN (protéines), OMS (activité). La durée est une approximation.`, action: { type: 'plan', target: p.t, label: `Plan pour atteindre ${p.t} kg` } };
+      }
+
       function renderNutrition() {
         document.getElementById('nutriGoalInput').value = state.goals.nutrition;
         const grid = document.getElementById('nutritionPlanning');
@@ -873,6 +977,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${kcalDay} kcal</span>
               </div>
               <div class="space-y-2.5">${slotsHtml}</div>
+              ${extrasHtml(d, idx)}
             </div>`;
         }).join('');
 
@@ -894,6 +999,9 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
           b.addEventListener('click', () => openEditMealModal(Number(b.dataset.editD), b.dataset.editS));
         });
 
+        grid.querySelectorAll('[data-extra-add]').forEach((b) => { b.onclick = () => { const i = Number(b.dataset.extraAdd), v = grid.querySelector(`[data-extra-in="${i}"]`).value; b.disabled = true; addExtra(i, v); }; });
+        grid.querySelectorAll('[data-extra-in]').forEach((n) => { n.onkeydown = (e) => { if (e.key === 'Enter') grid.querySelector(`[data-extra-add="${n.dataset.extraIn}"]`).click(); }; });
+        grid.querySelectorAll('[data-extra-del]').forEach((b) => { b.onclick = () => { const [i, k] = b.dataset.extraDel.split(':').map(Number); state.meals[i].extras.splice(k, 1); persist(); renderNutrition(); }; });
         renderGroceries();
       }
 
@@ -1001,6 +1109,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
 
       document.getElementById('resetMealsBtn').addEventListener('click', () => {
         state.meals.forEach((d) => { d.midi.done = false; d.soir.done = false; });
+        if (state.meals.some((d) => (d.extras || []).length) && confirm('Effacer aussi les aliments ajoutés en plus ?')) state.meals.forEach((d) => { d.extras = []; });
         persist();
         renderNutrition();
         showToast('Repas réinitialisés');
@@ -1409,6 +1518,12 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
           const w = Number(a.value);
           if (!(w >= 30 && w <= 250)) return false;
           state.profile.weight = w;
+        } else if (a.type === 'plan') {
+          const p = makePlan(a.target);
+          if (p.error) return false;
+          const avg = state.meals.reduce((s, d) => s + Number(d.midi.kcal) + Number(d.soir.kcal), 0) / 7;
+          scaleMeals(Math.max(0.8, Math.min(1.25, p.kcal * 0.65 / avg)));
+          Object.assign(state.goals, { weight: p.t, kcal: p.kcal, prot: p.prot, nutrition: `Atteindre ${p.t} kg : ${p.kcal} kcal, ${p.prot} g protéines/j`, sport: `Vers ${p.t} kg : renforcement 2 à 3×/semaine et 150 min d’activité` });
         } else if (a.type === 'goal' && ['nutrition', 'sport', 'health', 'workouts'].includes(a.goalKey) && a.goalValue) {
           state.goals[a.goalKey] = a.goalKey === 'workouts' ? Math.max(1, Math.min(7, parseInt(a.goalValue, 10) || 4)) : String(a.goalValue);
         } else if (a.type === 'batch' && Array.isArray(a.items)) return a.items.map(runAction).some(Boolean);
@@ -1419,7 +1534,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         document.getElementById('journal').innerHTML = (state.journal || []).slice(-8).reverse().map((j) => `<li>${escapeHtml(j)}</li>`).join('') || '<li>Aucune modification.</li>';
       }
       function syncWeight() {
-        document.getElementById('nutriWeight').value = state.profile.weight;
+        document.getElementById('nutriWeight').value = state.goals.weight || '';
         document.getElementById('inpWeight').value = state.profile.weight;
       }
 
@@ -1438,6 +1553,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
       document.getElementById('undoBtn').addEventListener('click', () => {
         const p = state.undoStack.pop();
         if (!p) return;
+        p.meals.forEach((d, i) => { d.extras = state.meals[i].extras; });
         state.meals = p.meals; state.sport = p.sport; state.goals = p.goals;
         if (p.weight) state.profile.weight = p.weight;
         if (p.groceriesChecked) state.groceriesChecked = p.groceriesChecked;
@@ -1452,6 +1568,9 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
         const dayIdx = DAYS.findIndex((d) => q.includes(d.toLowerCase()));
         const idx = dayIdx >= 0 ? dayIdx : 2; // Mercredi par défaut si non précisé
 
+        const goal = q.match(/(?:atteindre|objectif(?: de)? poids|poids (?:vis[ée]|de forme|objectif)|descendre à|monter à|peser)[^0-9]*(\d{2,3}(?:[.,]\d)?)/);
+        if (goal) return planReply(goal[1].replace(',', '.'));
+        if (/programme|plan/.test(q) && /poids/.test(q) && state.goals.weight) return planReply(state.goals.weight);
         const kg = q.match(/poids[^0-9]*(\d{2,3}(?:[.,]\d)?)|je (?:pèse|fais) (\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilos)/);
         if (kg) {
           const v = Number((kg[1] || kg[2]).replace(',', '.'));
@@ -1536,6 +1655,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
           'En nutrition, uniquement Midi et Soir. 150 mots maximum hors JSON, structurés en points courts. Réponds uniquement à la question.\n' +
           'Relie chaque conseil au poids, à l’objectif nutritionnel et à l’objectif sportif du contexte.\n' +
           'Autres actions : {"type":"weight","value":70}, {"type":"program","mode":"vegetarian|mass|cut"}, {"type":"batch","items":[actions meal, workout ou goal]}. Chaque action a un "label". Un seul bloc JSON.\n' +
+          'Pour atteindre un poids visé (objectifs.weight), utilise {"type":"plan","target":70,"label":"..."} : l’application calcule les calories. Ne modifie pas le poids actuel pour cela.\n' +
           'Toute recette a des quantités et 5 à 7 étapes avec temps et cuisson. Tout exercice a name, detail, seconds, posture, execution, safety.\n' +
           'Sépare « Consensus » (cite ANSES, OMS, ISSN, ACSM, EFSA ou Mifflin-St Jeor, sans inventer de référence) et « Estimation pour vous ». Termine le texte par « Sources : … ».\n' +
           'Pour un programme 100 % végétarien, utilise exactement {"action":{"type":"vegetarian","label":"Passer en 100 % végétarien"}}.\n' +
@@ -1551,7 +1671,7 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
           echange_precedent: state.messages.slice(-5, -1).map((x) => [x.role, String(x.text).slice(0, 300)]),
           metriques: m,
           objectifs: state.goals,
-          repas: state.meals.map((d) => [d.day, d.midi.title, d.soir.title]),
+          repas: state.meals.map((d) => [d.day, d.midi.title, d.soir.title, (d.extras || []).map((x) => x.text)]),
           seances: state.sport.map((s) => [s.day, s.title, s.exercises.map((e) => e.name)])
         });
 
@@ -1667,10 +1787,9 @@ Gratin courgettes, œufs & emmental|520|33|Courgettes,250 g,0;Œufs,2 pièces,1;
 
       document.getElementById('nutriWeight').addEventListener('change', (e) => {
         const w = Number(e.target.value);
-        if (w >= 30 && w <= 250) { state.profile.weight = w; persist(); renderHealth(); }
-        syncWeight();
+        if (w >= 30 && w <= 250) state.goals.weight = w; else if (!e.target.value) delete state.goals.weight;
+        persist(); syncWeight(); renderNutrition();
       });
-      document.getElementById('inpWeight').addEventListener('input', () => { setTimeout(() => { document.getElementById('nutriWeight').value = state.profile.weight; }); });
       document.getElementById('shareBtn').onclick = async () => {
         const url = location.origin + location.pathname.replace(/index\.html$/, '');
         const text = `Voici FitCare : ${url}
